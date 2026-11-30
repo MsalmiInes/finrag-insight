@@ -20,7 +20,7 @@ flowchart LR
   API -.-> TR["Tracing<br/>Langfuse / OTel"]
 ```
 
-**Pipeline d'ingestion (hors ligne) :** PDF -> extraction par page -> chunking hiérarchique (512 tokens, overlap 64, tableaux conservés entiers) -> embeddings -> indexation Qdrant.
+**Pipeline d'ingestion (hors ligne) :** PDF -> extraction par page -> chunking récursif borné par page (512 tokens, overlap 64, tableaux reconstruits et conservés entiers) -> embeddings -> indexation Qdrant.
 
 ## Choix techniques
 
