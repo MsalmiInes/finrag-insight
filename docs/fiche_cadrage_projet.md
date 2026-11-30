@@ -35,8 +35,9 @@ Fournir une interface de recherche augmentée en streaming, capable d'extraire, 
 
 - **Format des données sources :** `[x] PDF multi-colonnes` `[ ] JSON/CSV` `[ ] Tables relationnelles SQL` `[ ] Markdown` `[ ] Images/Scans`
 - **Source :** Documents d'enregistrement universels (DEU/URD) publics, en français, téléchargés sur les sites « Investisseurs » des sociétés.
-- **Volumétrie initiale (PoC S1-S3) :** 8 à 10 sociétés x 2 à 3 exercices, soit environ 20 à 30 documents / ~25 000 chunks.
-- **Volumétrie cible en production :** 10 000 documents / 2 000 000 chunks.
+- **Volumétrie initiale (PoC S1-S3) :** 3 sociétés (TotalEnergies, LVMH, Orange) x 1 exercice (2024), soit 3 documents / 1 722 pages / **6 143 chunks mesurés** après ingestion (environ 3,6 chunks par page, soit environ 2 050 chunks par document).
+- **Volumétrie cible en production :** 1 000 documents / environ 2 100 000 chunks (ratio mesuré : environ 2 050 chunks par document ; l'hypothèse initiale de 10 000 documents donnerait environ 20 millions de chunks).
+- **Limite connue :** le champ `exercice` du payload est celui du document ; un DEU 2024 contient aussi des tableaux comparatifs 2023 et 2022 (observé page 521 du DEU TotalEnergies). Filtrer par `exercice` sélectionne donc le document, pas l'année des chiffres.
 - **Fréquence de mise à jour des données :** `[ ] Batch quotidien` `[ ] Temps réel / Streaming` `[x] Statique` (ré-ingestion en batch à chaque nouvelle publication annuelle)
 - **Golden Dataset :** 30 à 50 questions-réponses annotées (question, réponse attendue, document et page de référence), couvrant questions factuelles (tableaux), textuelles et multi-sources.
 
