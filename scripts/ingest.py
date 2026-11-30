@@ -304,11 +304,20 @@ def ensure_collection(client, name: str, dim: int, recreate: bool):
         client.create_payload_index(collection_name=name, field_name=field, field_schema=schema)
 
 
-def index_chunks(client, embedder, name: str, chunks: list[dict], batch_size: int, encode_batch: int):
+def index_chunks(client, embedder, name: str, chunks: list[dict], batch_size: int, encode_batch: int,
+                 resume: bool = False):
     from qdrant_client.http import models as qm
 
     for i in range(0, len(chunks), batch_size):
         batch = chunks[i:i + batch_size]
+        if resume:
+            found = client.retrieve(collection_name=name, ids=[c["point_id"] for c in batch],
+                                    with_payload=False, with_vectors=False)
+            done = {str(r.id) for r in found}
+            batch = [c for c in batch if c["point_id"] not in done]
+            if not batch:
+                logger.info("  %d/%d chunks déjà indexés (reprise)", min(i + batch_size, len(chunks)), len(chunks))
+                continue
         vectors = embedder.encode([c["content"] for c in batch], batch_size=encode_batch,
                                   normalize_embeddings=True, show_progress_bar=False)
         points = [
@@ -348,7 +357,9 @@ def main():
     ap.add_argument("--overlap", type=int, default=64, help="tokens de chevauchement")
     ap.add_argument("--table-max-tokens", type=int, default=1024)
     ap.add_argument("--batch-size", type=int, default=64, help="points par appel upsert")
-    ap.add_argument("--encode-batch-size", type=int, default=16, help="textes par passe du modèle")
+    ap.add_argument("--encode-batch-size", type=int, default=4, help="textes par passe du modèle")
+    ap.add_argument("--threads", type=int, default=os.cpu_count() or 4, help="threads PyTorch (défaut : tous les CPU)")
+    ap.add_argument("--resume", action="store_true", help="saute les chunks déjà présents dans Qdrant")
     ap.add_argument("--limit-pages", type=int, default=0, help="n'ingère que les N premières pages (test)")
     ap.add_argument("--table-strategy", choices=["lines", "text"], default="lines",
                     help="détection des tableaux : lines (bordures) ou text (alignement)")
@@ -382,6 +393,9 @@ def main():
     from qdrant_client import QdrantClient
     from sentence_transformers import SentenceTransformer
 
+    import torch
+    torch.set_num_threads(args.threads)
+    logger.info("Threads PyTorch : %d", torch.get_num_threads())
     logger.info("Chargement du modèle d'embeddings : %s (1re exécution : téléchargement)...", args.model)
     embedder = SentenceTransformer(args.model)
     embedder.max_seq_length = max(args.chunk_size, args.table_max_tokens) + 16
@@ -401,7 +415,7 @@ def main():
             logger.error("Lecture de '%s' impossible : %s", pdf.name, exc)
             continue
         report(pdf.name, chunks)
-        index_chunks(client, embedder, args.collection, chunks, args.batch_size, args.encode_batch_size)
+        index_chunks(client, embedder, args.collection, chunks, args.batch_size, args.encode_batch_size, args.resume)
         total += len(chunks)
 
     n = client.count(args.collection, exact=True).count
