@@ -65,7 +65,7 @@ docker-compose.yml   Qdrant + PostgreSQL
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
-cp .env.example .env        # puis renseigner POSTGRES_PASSWORD
+cp -n .env.example .env   # -n : ne remplace jamais un .env existant ; puis renseigner POSTGRES_PASSWORD
 docker compose up -d
 curl http://localhost:6333/healthz
 ```
