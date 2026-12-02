@@ -3,6 +3,7 @@
 # Usage : bash scripts/demo_check.sh          (vérifications seules)
 #         bash scripts/demo_check.sh --run    (puis lance la recherche interactive)
 set -u
+RUN="${1:-}"   # mémorisé tout de suite : « set -- » plus bas écrase $1
 cd "$(dirname "$0")/.." || exit 1
 EXPECTED="${EXPECTED_POINTS:-6143}"
 FAIL=0
@@ -50,7 +51,7 @@ if [ "$FAIL" -ne 0 ]; then
   exit 1
 fi
 echo "Tout est prêt."
-if [ "${1:-}" = "--run" ]; then
+if [ "$RUN" = "--run" ]; then
   # shellcheck disable=SC1091
   source .venv/bin/activate && exec python scripts/search_test.py --interactive
 fi
