@@ -4,3 +4,5 @@ pymupdf
 python-dotenv
 ragas
 datasets
+rank-bm25
+langchain-openai

@@ -1,0 +1,240 @@
+[
+  {
+    "id": "Q1",
+    "question": "Quelle est la consommation totale d'énergie du groupe LVMH en 2024 (en MWh) ?",
+    "ground_truth": "1 759 210 MWh",
+    "societe": "lvmh",
+    "page_echantillon": 19,
+    "preuve": "1759210",
+    "ground_truth_contexts": [
+      "lvmh_2024_p118_c328",
+      "lvmh_2024_p118_c327",
+      "lvmh_2024_p118_c329"
+    ],
+    "valide_humainement": true,
+    "pages": [
+      118
+    ]
+  },
+  {
+    "id": "Q2",
+    "question": "Quel est le niveau des émissions de GES du scope 1 de LVMH en 2024, en tCO2e ?",
+    "ground_truth": "117 510 tCO2e (-22,6 % par rapport à 2019)",
+    "societe": "lvmh",
+    "page_echantillon": 13,
+    "preuve": "117510",
+    "ground_truth_contexts": [
+      "lvmh_2024_p112_c305",
+      "lvmh_2024_p112_c307"
+    ],
+    "valide_humainement": true,
+    "pages": [
+      112
+    ]
+  },
+  {
+    "id": "Q3",
+    "question": "Quelle part des émissions de GES du scope 3 de LVMH en 2024 provient du groupe d'activités Mode et Maroquinerie ?",
+    "ground_truth": "51 %",
+    "societe": "lvmh",
+    "page_echantillon": 16,
+    "preuve": "51%",
+    "ground_truth_contexts": [
+      "lvmh_2024_p114_c312",
+      "lvmh_2024_p115_c317"
+    ],
+    "valide_humainement": true,
+    "pages": [
+      114,
+      115
+    ]
+  },
+  {
+    "id": "Q4",
+    "question": "Quelles sont les émissions de GES du transport aérien du groupe d'activités Mode et Maroquinerie en 2024, en tCO2e ?",
+    "ground_truth": "282 506 tCO2e",
+    "societe": "lvmh",
+    "page_echantillon": 16,
+    "preuve": "282506",
+    "ground_truth_contexts": [
+      "lvmh_2024_p115_c318"
+    ],
+    "valide_humainement": true,
+    "pages": [
+      115
+    ]
+  },
+  {
+    "id": "Q5",
+    "question": "Quel objectif de réduction des émissions de GES des scopes 1 et 2 LVMH vise-t-il pour 2030 par rapport à 2019 ?",
+    "ground_truth": "-79 % (soit 94 676 tCO2e)",
+    "societe": "lvmh",
+    "page_echantillon": 13,
+    "preuve": "94676",
+    "ground_truth_contexts": [
+      "lvmh_2024_p112_c305"
+    ],
+    "valide_humainement": true,
+    "pages": [
+      112
+    ]
+  },
+  {
+    "id": "Q6",
+    "question": "Dans le cadre de quelle stratégie LVMH a-t-il estimé en 2024 une partie des coûts futurs de son plan de transition climat ?",
+    "ground_truth": "La stratégie LIFE 360",
+    "societe": "lvmh",
+    "page_echantillon": 4,
+    "preuve": "LIFE360",
+    "ground_truth_contexts": [
+      "lvmh_2024_p103_c276",
+      "lvmh_2024_p102_c275",
+      "lvmh_2024_p102_c271",
+      "lvmh_2024_p102_c273",
+      "lvmh_2024_p104_c282",
+      "lvmh_2024_p104_c281"
+    ],
+    "valide_humainement": true,
+    "pages": [
+      102,
+      103,
+      104
+    ]
+  },
+  {
+    "id": "Q7",
+    "question": "Quelle quantité totale de cuivre est utilisée au-delà des seuils réglementaires par certaines Maisons de LVMH ?",
+    "ground_truth": "9,1 tonnes de cuivre",
+    "societe": "lvmh",
+    "page_echantillon": 26,
+    "preuve": "9,1tonnesdecuivre",
+    "ground_truth_contexts": [
+      "lvmh_2024_p125_c349"
+    ],
+    "valide_humainement": true,
+    "pages": [
+      125
+    ]
+  },
+  {
+    "id": "Q8",
+    "question": "En quelle année LVMH a-t-il mis en place un fonds carbone interne ?",
+    "ground_truth": "2015",
+    "societe": "lvmh",
+    "page_echantillon": 8,
+    "preuve": "fondscarboneinterne",
+    "ground_truth_contexts": [
+      "lvmh_2024_p107_c289"
+    ],
+    "valide_humainement": true,
+    "pages": [
+      107
+    ]
+  },
+  {
+    "id": "Q9",
+    "question": "Quelle instance de gouvernance supervise l'application de la feuille de route climatique du groupe ?",
+    "ground_truth": "Le Conseil d'administration, avec la Direction générale",
+    "societe": "lvmh",
+    "page_echantillon": 6,
+    "preuve": "Conseild'administration",
+    "ground_truth_contexts": [
+      "lvmh_2024_p105_c285",
+      "lvmh_2024_p105_c284"
+    ],
+    "valide_humainement": true,
+    "pages": [
+      105
+    ]
+  },
+  {
+    "id": "Q10",
+    "question": "Quelle proportion des livraisons finales de Dior en Chine est réalisée sans moteur thermique ?",
+    "ground_truth": "100 % (véhicules électriques pour le dernier kilomètre, en 2024)",
+    "societe": "lvmh",
+    "page_echantillon": 10,
+    "preuve": "100%dedistribution",
+    "ground_truth_contexts": [
+      "lvmh_2024_p109_c295"
+    ],
+    "valide_humainement": true,
+    "pages": [
+      109
+    ]
+  },
+  {
+    "id": "Q11",
+    "question": "Combien LVMH a-t-il investi en 2024 dans des projets d'innovation permettant d'éviter des émissions, et dans combien de projets ?",
+    "ground_truth": "Environ 25 millions d'euros dans 158 projets",
+    "societe": "lvmh",
+    "page_echantillon": 5,
+    "preuve": "158projets",
+    "ground_truth_contexts": [
+      "lvmh_2024_p104_c283"
+    ],
+    "valide_humainement": true,
+    "pages": [
+      104
+    ]
+  },
+  {
+    "id": "Q12",
+    "question": "Quelle part des vignobles de LVMH était certifiée en 2024 ?",
+    "ground_truth": "96 %",
+    "societe": "lvmh",
+    "page_echantillon": 24,
+    "preuve": "96%",
+    "ground_truth_contexts": [
+      "lvmh_2024_p123_c344"
+    ],
+    "valide_humainement": true,
+    "pages": [
+      123
+    ]
+  },
+  {
+    "id": "Q13",
+    "question": "Quel montant LVMH a-t-il dédié en 2024 au financement de la transition dans les vignobles ?",
+    "ground_truth": "33 millions d'euros",
+    "societe": "lvmh",
+    "page_echantillon": 24,
+    "preuve": "33millions",
+    "ground_truth_contexts": [
+      "lvmh_2024_p123_c345"
+    ],
+    "valide_humainement": true,
+    "pages": [
+      123
+    ]
+  },
+  {
+    "id": "Q14",
+    "question": "Quelle quantité de la consommation d'énergie de LVMH a été estimée en 2024 ?",
+    "ground_truth": "146 357 MWh, soit 8 % de la consommation totale",
+    "societe": "lvmh",
+    "page_echantillon": 20,
+    "preuve": "146357",
+    "ground_truth_contexts": [
+      "lvmh_2024_p119_c330"
+    ],
+    "valide_humainement": true,
+    "pages": [
+      119
+    ]
+  },
+  {
+    "id": "Q15",
+    "question": "Quelle part des boutiques LVMH était éclairée en LED en 2024 ?",
+    "ground_truth": "87 %",
+    "societe": "lvmh",
+    "page_echantillon": 20,
+    "preuve": "87%",
+    "ground_truth_contexts": [
+      "lvmh_2024_p119_c332"
+    ],
+    "valide_humainement": true,
+    "pages": [
+      119
+    ]
+  }
+]
