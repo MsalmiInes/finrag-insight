@@ -236,5 +236,191 @@
     "pages": [
       119
     ]
+  },
+  {
+    "id": "Q16",
+    "question": "Orange 2024, quel montant de dépréciation a été constaté sur Services Financiers Mobiles?",
+    "ground_truth": "(49) millions d’euros",
+    "societe": "orange",
+    "page": 217,
+    "preuve": "(49) millions d’euros",
+    "ground_truth_contexts": [
+      "orange_2024_p217_c843"
+    ],
+    "valide_humainement": true,
+    "pages": [
+      217
+    ]
+  },
+  {
+    "id": "Q17",
+    "question": "Quelle est l'estimation de la Société Orange en 2024 concernant la probabilité de mise en jeu de l'ensemble des garanties accordées aux acquéreurs d'immeubles cédés par le Groupe?",
+    "ground_truth": "peu probable",
+    "societe": "orange",
+    "page": 314,
+    "preuve": "mise en jeu de l’ensemble de ces garanties est peu probable",
+    "ground_truth_contexts": [
+      "orange_2024_p314_c1194"
+    ],
+    "valide_humainement": true,
+    "pages": [
+      314
+    ]
+  },
+  {
+    "id": "Q18",
+    "question": "Quel est le chiffre d’affaires d'Orange en 2024?",
+    "ground_truth": "40 260 millions d’euros",
+    "societe": "orange",
+    "page": 105,
+    "preuve": "Le chiffre d’affaires s’établit à 40 260 millions d’euros en 2024",
+    "ground_truth_contexts": [
+      "orange_2024_p105_c409"
+    ],
+    "valide_humainement": true,
+    "pages": [
+      105
+    ]
+  },
+  {
+    "id": "Q19",
+    "question": "Orange, 2020, quel est le montant de l'enveloppe allouée à Orange Ventures?",
+    "ground_truth": "350 millions d'euros",
+    "societe": "orange",
+    "page": 52,
+    "preuve": "enveloppe de 350 millions d’euros",
+    "ground_truth_contexts": [
+      "orange_2024_p52_c204"
+    ],
+    "valide_humainement": true,
+    "pages": [
+      52
+    ]
+  },
+  {
+    "id": "Q20",
+    "question": "Quel pourcentage du capital détenu par l'État et Bpifrance Participations au 31 décembre 2024 chez Orange?",
+    "ground_truth": "22,95 %",
+    "societe": "orange",
+    "page": 513,
+    "preuve": "22,95 % du capital",
+    "ground_truth_contexts": [
+      "orange_2024_p513_c1984",
+      "orange_2024_p514_c1989",
+      "orange_2024_p513_c1985"
+    ],
+    "valide_humainement": true,
+    "pages": [
+      513,
+      514
+    ]
+  },
+  {
+    "id": "Q21",
+    "question": "Quel est le capital social de TotalEnergies SE en 2024?",
+    "ground_truth": "5 675 143 002,50 euros",
+    "societe": "totalenergies",
+    "page": 680,
+    "preuve": "Capital social : 5 675 143 002,50 euros",
+    "ground_truth_contexts": [
+      "totalenergies_2024_p680_c2517"
+    ],
+    "valide_humainement": true,
+    "pages": [
+      680
+    ]
+  },
+  {
+    "id": "Q22",
+    "question": "Quels pays ont été évalués par TotalEnergies dans le cadre des évaluations Éthique et droits humains en 2024?",
+    "ground_truth": "États-Unis, Angola, Guinée équatoriale, Nigéria, Philippines, Brésil et Serbie.",
+    "societe": "totalenergies",
+    "page": 399,
+    "preuve": "En 2024, ces évaluations Éthique et droits humains ont eu lieu",
+    "ground_truth_contexts": [
+      "totalenergies_2024_p399_c1537"
+    ],
+    "valide_humainement": true,
+    "pages": [
+      399
+    ]
+  },
+  {
+    "id": "Q23",
+    "question": "Quel impact négatif complémentaire sur le résultat net part TotalEnergies au titre de l'exercice 2024 est prévu pour le secteur Exploration-Production si un coût du CO2 de 200$/t est appliqué?",
+    "ground_truth": "0,2 milliard de dollars",
+    "societe": "totalenergies",
+    "page": 338,
+    "preuve": "impact négatif complémentaire de 0,2 milliard de dollars",
+    "ground_truth_contexts": [
+      "totalenergies_2024_p338_c1261"
+    ],
+    "valide_humainement": true,
+    "pages": [
+      338
+    ]
+  },
+  {
+    "id": "Q24",
+    "question": "TotalEnergies, 2024 : Quel règlement délégué complémente le règlement (UE) 2020/852 et définit les critères d’examen technique permettant de déterminer à quelles conditions une activité économique peut être considérée comme contribuant substantiellement à l’atténuation du changement climatique ?",
+    "ground_truth": "Le règlement délégué (UE) 2021/2139 du 4 juin 2021",
+    "societe": "totalenergies",
+    "page": 356,
+    "preuve": "règlement délégué (UE) 2021/2139 du 4 juin 2021",
+    "ground_truth_contexts": [
+      "totalenergies_2024_p356_c1346",
+      "totalenergies_2024_p357_c1349",
+      "totalenergies_2024_p356_c1344"
+    ],
+    "valide_humainement": true,
+    "pages": [
+      356,
+      357
+    ]
+  },
+  {
+    "id": "Q25",
+    "question": "Combien de sessions de sensibilisation à la sécurité routière ont été organisées par TEPU et EACOP en 2024 pour les communautés, écoles et motocyclistes ?",
+    "ground_truth": "451 sessions",
+    "societe": "totalenergies",
+    "page": 169,
+    "preuve": "451 sessions de sensibilisation",
+    "ground_truth_contexts": [
+      "totalenergies_2024_p169_c650"
+    ],
+    "valide_humainement": true,
+    "pages": [
+      169
+    ]
+  },
+  {
+    "id": "Q26",
+    "question": "What is the responsibility of TotalEnergies' management regarding the preparation of Climate Indicators according to the Reference in the 2024 Universal Registration Document?",
+    "ground_truth": "the preparation of Climate Indicators according to the Reference",
+    "societe": "totalenergies",
+    "page": 419,
+    "preuve": "la préparation des Indicateurs Climat conformément au Référentiel",
+    "ground_truth_contexts": [
+      "totalenergies_2024_p419_c1618"
+    ],
+    "valide_humainement": true,
+    "pages": [
+      419
+    ]
+  },
+  {
+    "id": "Q27",
+    "question": "Quel type de données TotalEnergies ne communique pas en 2024 ?",
+    "ground_truth": "les données manquantes ou ne répondant pas à sa démarche d'assurance qualité",
+    "societe": "totalenergies",
+    "page": 277,
+    "preuve": "les données manquantes ou ne répondant pas à sa démarche d'assurance qualité",
+    "ground_truth_contexts": [
+      "totalenergies_2024_p277_c1038"
+    ],
+    "valide_humainement": true,
+    "pages": [
+      277
+    ]
   }
 ]
