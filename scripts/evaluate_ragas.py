@@ -15,6 +15,7 @@ from app.services.rag_engine import HybridRAGEngine, build_context, llm_settings
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=5, help="nombre de questions")
+    ap.add_argument("--societe", help="ne garder que cette société (lvmh, orange, totalenergies)")
     args = ap.parse_args()
     base, key, model = llm_settings()
 
@@ -27,7 +28,8 @@ def main():
     from ragas.run_config import RunConfig
 
     engine = HybridRAGEngine()
-    golden = json.loads(Path("data/benchmark_golden.json").read_text(encoding="utf-8"))[:args.n]
+    golden = [g for g in json.loads(Path("data/benchmark_golden.json").read_text(encoding="utf-8"))
+              if not args.societe or g["societe"] == args.societe][:args.n]
     rows, latencies = [], []
     for item in golden:
         r = engine.answer(item["question"], {"societe": item["societe"]})

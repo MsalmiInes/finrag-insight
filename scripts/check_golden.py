@@ -25,7 +25,7 @@ def main():
     data = json.loads(PATH.read_text(encoding="utf-8"))
     missing = 0
     for item in data:
-        expected = item["page_echantillon"] + 99  # hypothèse : échantillon = pages 100 à 130
+        expected = item["page"] if "page" in item else item["page_echantillon"] + 99  # échantillon = pages 100 à 130
         hits = [d for d in docs if d["societe"] == item["societe"] and abs(d["page"] - expected) <= 1
                 and squash(item["preuve"]) in squash(d["content"])]
         item["ground_truth_contexts"] = [d["chunk_id"] for d in hits]
