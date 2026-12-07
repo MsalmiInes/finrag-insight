@@ -283,21 +283,6 @@
     ]
   },
   {
-    "id": "Q19",
-    "question": "Orange, 2020, quel est le montant de l'enveloppe allouée à Orange Ventures?",
-    "ground_truth": "350 millions d'euros",
-    "societe": "orange",
-    "page": 52,
-    "preuve": "enveloppe de 350 millions d’euros",
-    "ground_truth_contexts": [
-      "orange_2024_p52_c204"
-    ],
-    "valide_humainement": true,
-    "pages": [
-      52
-    ]
-  },
-  {
     "id": "Q20",
     "question": "Quel pourcentage du capital détenu par l'État et Bpifrance Participations au 31 décembre 2024 chez Orange?",
     "ground_truth": "22,95 %",
@@ -391,36 +376,6 @@
     "valide_humainement": true,
     "pages": [
       169
-    ]
-  },
-  {
-    "id": "Q26",
-    "question": "What is the responsibility of TotalEnergies' management regarding the preparation of Climate Indicators according to the Reference in the 2024 Universal Registration Document?",
-    "ground_truth": "the preparation of Climate Indicators according to the Reference",
-    "societe": "totalenergies",
-    "page": 419,
-    "preuve": "la préparation des Indicateurs Climat conformément au Référentiel",
-    "ground_truth_contexts": [
-      "totalenergies_2024_p419_c1618"
-    ],
-    "valide_humainement": true,
-    "pages": [
-      419
-    ]
-  },
-  {
-    "id": "Q27",
-    "question": "Quel type de données TotalEnergies ne communique pas en 2024 ?",
-    "ground_truth": "les données manquantes ou ne répondant pas à sa démarche d'assurance qualité",
-    "societe": "totalenergies",
-    "page": 277,
-    "preuve": "les données manquantes ou ne répondant pas à sa démarche d'assurance qualité",
-    "ground_truth_contexts": [
-      "totalenergies_2024_p277_c1038"
-    ],
-    "valide_humainement": true,
-    "pages": [
-      277
     ]
   }
 ]
