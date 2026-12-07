@@ -11,7 +11,7 @@
       "lvmh_2024_p118_c327",
       "lvmh_2024_p118_c329"
     ],
-    "valide_humainement": false,
+    "valide_humainement": true,
     "pages": [
       118
     ]
@@ -27,7 +27,7 @@
       "lvmh_2024_p112_c305",
       "lvmh_2024_p112_c307"
     ],
-    "valide_humainement": false,
+    "valide_humainement": true,
     "pages": [
       112
     ]
@@ -43,7 +43,7 @@
       "lvmh_2024_p114_c312",
       "lvmh_2024_p115_c317"
     ],
-    "valide_humainement": false,
+    "valide_humainement": true,
     "pages": [
       114,
       115
@@ -59,7 +59,7 @@
     "ground_truth_contexts": [
       "lvmh_2024_p115_c318"
     ],
-    "valide_humainement": false,
+    "valide_humainement": true,
     "pages": [
       115
     ]
@@ -74,7 +74,7 @@
     "ground_truth_contexts": [
       "lvmh_2024_p112_c305"
     ],
-    "valide_humainement": false,
+    "valide_humainement": true,
     "pages": [
       112
     ]
@@ -94,7 +94,7 @@
       "lvmh_2024_p104_c282",
       "lvmh_2024_p104_c281"
     ],
-    "valide_humainement": false,
+    "valide_humainement": true,
     "pages": [
       102,
       103,
@@ -111,7 +111,7 @@
     "ground_truth_contexts": [
       "lvmh_2024_p125_c349"
     ],
-    "valide_humainement": false,
+    "valide_humainement": true,
     "pages": [
       125
     ]
@@ -126,7 +126,7 @@
     "ground_truth_contexts": [
       "lvmh_2024_p107_c289"
     ],
-    "valide_humainement": false,
+    "valide_humainement": true,
     "pages": [
       107
     ]
@@ -142,7 +142,7 @@
       "lvmh_2024_p105_c285",
       "lvmh_2024_p105_c284"
     ],
-    "valide_humainement": false,
+    "valide_humainement": true,
     "pages": [
       105
     ]
@@ -157,7 +157,7 @@
     "ground_truth_contexts": [
       "lvmh_2024_p109_c295"
     ],
-    "valide_humainement": false,
+    "valide_humainement": true,
     "pages": [
       109
     ]
@@ -172,7 +172,7 @@
     "ground_truth_contexts": [
       "lvmh_2024_p104_c283"
     ],
-    "valide_humainement": false,
+    "valide_humainement": true,
     "pages": [
       104
     ]
@@ -187,7 +187,7 @@
     "ground_truth_contexts": [
       "lvmh_2024_p123_c344"
     ],
-    "valide_humainement": false,
+    "valide_humainement": true,
     "pages": [
       123
     ]
@@ -202,7 +202,7 @@
     "ground_truth_contexts": [
       "lvmh_2024_p123_c345"
     ],
-    "valide_humainement": false,
+    "valide_humainement": true,
     "pages": [
       123
     ]
@@ -217,7 +217,7 @@
     "ground_truth_contexts": [
       "lvmh_2024_p119_c330"
     ],
-    "valide_humainement": false,
+    "valide_humainement": true,
     "pages": [
       119
     ]
@@ -232,7 +232,7 @@
     "ground_truth_contexts": [
       "lvmh_2024_p119_c332"
     ],
-    "valide_humainement": false,
+    "valide_humainement": true,
     "pages": [
       119
     ]
