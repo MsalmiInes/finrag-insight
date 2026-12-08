@@ -77,3 +77,8 @@ Dashboard Qdrant : http://localhost:6333/dashboard
 - [Fiche de cadrage](docs/fiche_cadrage_projet.md)
 - [Backlog MoSCoW](docs/matrice_moscow_backlog.md)
 - [Sources du corpus](data/raw/README.md)
+
+## Démo
+
+- Terminal : `python scripts/rag_hybrid_poc.py --generate` (commandes : `/societe NOM`, `/reset`, `/gen`, `/q`)
+- Interface graphique : `pip install streamlit` puis `streamlit run scripts/demo_gui.py`

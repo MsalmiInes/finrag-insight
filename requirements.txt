@@ -6,3 +6,4 @@ ragas
 datasets
 rank-bm25
 langchain-openai
+streamlit
