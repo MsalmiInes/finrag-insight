@@ -1,0 +1,51 @@
+### Requêtes prêtes à l'emploi (extension « REST Client » de VS Code, ou Bruno/Postman)
+### Le streaming se démontre mieux avec curl -N (voir docs/API_SEANCE4.md).
+
+@host = http://localhost:8000
+
+### 1. Santé : PostgreSQL, Qdrant et moteur RAG
+GET {{host}}/health
+
+### 2. Réponse complète (attendre environ 30 s : reranking sur CPU)
+POST {{host}}/api/v1/chat/sync
+Content-Type: application/json
+
+{
+  "prompt": "Quelle part des émissions de GES du scope 3 de LVMH provient du groupe d'activités Mode et Maroquinerie ?",
+  "session_id": "demo-lvmh-1",
+  "filters": {"societe": "lvmh"}
+}
+
+### 3. Streaming SSE (REST Client affiche le flux à la fin ; utiliser curl -N pour le direct)
+POST {{host}}/api/v1/chat/stream
+Content-Type: application/json
+
+{
+  "prompt": "Quel est le capital social de TotalEnergies SE en 2024 ?",
+  "session_id": "demo-total-1",
+  "filters": {"societe": "totalenergies"}
+}
+
+### 4. Historique paginé
+GET {{host}}/api/v1/history?limit=10&offset=0
+
+### 5. Historique d'une session
+GET {{host}}/api/v1/history?session_id=demo-lvmh-1
+
+### 6. Cas limite : question vide -> 422 normalisé
+POST {{host}}/api/v1/chat/stream
+Content-Type: application/json
+
+{"prompt": ""}
+
+### 7. Cas limite : champ inconnu -> 422
+POST {{host}}/api/v1/chat/stream
+Content-Type: application/json
+
+{"prompt": "Une question valide", "inconnu": true}
+
+### 8. Cas limite : filtre non autorisé -> 422
+POST {{host}}/api/v1/chat/stream
+Content-Type: application/json
+
+{"prompt": "Une question valide", "filters": {"page": "3"}}

@@ -6,3 +6,9 @@ ragas
 datasets
 rank-bm25
 langchain-openai
+fastapi>=0.110.0
+uvicorn[standard]>=0.28.0
+sse-starlette>=2.0.0
+sqlalchemy[asyncio]>=2.0.28
+asyncpg>=0.29.0
+httpx>=0.27.0
