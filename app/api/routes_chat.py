@@ -19,7 +19,7 @@ async def chat_stream(payload: QueryRequest):
 
     ```
     curl -N -X POST http://localhost:8000/api/v1/chat/stream -H "Content-Type: application/json" \\
-         -d '{"prompt": "Quel est le chiffre d affaires d Orange en 2024 ?", "filters": {"societe": "orange"}}'
+         -d '{"prompt": "Quel est le capital social de TotalEnergies SE au 31 décembre 2024 ?", "filters": {"societe": "totalenergies"}}'
     ```
     """
     async def publisher():

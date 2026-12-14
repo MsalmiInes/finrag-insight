@@ -29,8 +29,8 @@ class QueryRequest(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
         str_strip_whitespace=True,
-        json_schema_extra={"example": {"prompt": "Quelle part des émissions de GES du scope 3 de LVMH provient "
-                                                 "de la Mode et Maroquinerie ?",
+        json_schema_extra={"example": {"prompt": "Quelle part des émissions de GES du scope 3 de LVMH en 2024 provient "
+                                                 "du groupe d'activités Mode et Maroquinerie ?",
                                        "session_id": "demo-lvmh-1", "top_k": 5,
                                        "filters": {"societe": "lvmh"}}},
     )
