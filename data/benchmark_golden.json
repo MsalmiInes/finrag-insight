@@ -302,17 +302,17 @@
   },
   {
     "id": "Q21",
-    "question": "Quel est le capital social de TotalEnergies SE en 2024?",
-    "ground_truth": "5 675 143 002,50 euros",
+    "question": "Quel est le capital social de TotalEnergies SE au 31 décembre 2024 ?",
+    "ground_truth": "5 994 199 152,50 euros",
     "societe": "totalenergies",
-    "page": 680,
-    "preuve": "Capital social : 5 675 143 002,50 euros",
+    "page": 495,
+    "preuve": "5 994 199 152,50 euros",
     "ground_truth_contexts": [
-      "totalenergies_2024_p680_c2517"
+      "totalenergies_2024_p495_c1890"
     ],
     "valide_humainement": true,
     "pages": [
-      680
+      495
     ]
   },
   {
