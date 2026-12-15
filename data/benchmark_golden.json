@@ -239,8 +239,8 @@
   },
   {
     "id": "Q16",
-    "question": "Orange 2024, quel montant de dépréciation a été constaté sur Services Financiers Mobiles?",
-    "ground_truth": "(49) millions d’euros",
+    "question": "Quel montant de dépréciation avait été constaté sur Services Financiers Mobiles en 2022 chez Orange ?",
+    "ground_truth": "(49) millions d’euros (dont (28) sur l’écart d’acquisition et (21) sur les actifs immobilisés)",
     "societe": "orange",
     "page": 217,
     "preuve": "(49) millions d’euros",
@@ -365,7 +365,7 @@
   },
   {
     "id": "Q25",
-    "question": "Combien de sessions de sensibilisation à la sécurité routière ont été organisées par TEPU et EACOP en 2024 pour les communautés, écoles et motocyclistes ?",
+    "question": "Combien de sessions de sensibilisation à la sécurité routière ont été organisées par TEPU en Ouganda en 2024 pour les communautés, écoles et motocyclistes ?",
     "ground_truth": "451 sessions",
     "societe": "totalenergies",
     "page": 169,
