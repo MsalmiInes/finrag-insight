@@ -5,6 +5,7 @@ Pour chaque candidat : ouvre le PDF à la page indiquée, vérifie la réponse, 
   o = valider | n = supprimer | e = corriger la question ou la réponse | s = passer | q = quitter
 Le fichier est enregistré après chaque choix.
 """
+
 import json
 from pathlib import Path
 

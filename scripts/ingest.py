@@ -17,6 +17,7 @@ Exemples :
   python scripts/ingest.py --input data/raw/echantillon_lvmh_2024_p100-130.pdf --collection finrag_test --recreate
   python scripts/ingest.py --recreate                      # tout le corpus
 """
+
 from __future__ import annotations
 
 import argparse
@@ -45,8 +46,7 @@ FILENAME_RE = re.compile(r"^(?:echantillon_)?([a-z0-9]+)_(\d{4})", re.IGNORECASE
 # ----------------------------------------------------------------------------
 def normalize(text: str) -> str:
     """Espaces insécables -> espace, césures recollées, retours à la ligne aplatis."""
-    text = (text.replace("\xa0", " ").replace("\u202f", " ")
-                .replace("\u200b", "").replace("\ufeff", ""))
+    text = text.replace("\xa0", " ").replace("\u202f", " ").replace("\u200b", "").replace("\ufeff", "")
     text = re.sub(r"-\n(?=[a-zà-ÿ])", "", text)
     text = re.sub(r"\s*\n\s*", " ", text)
     text = re.sub(r"[ \t]{2,}", " ", text)
@@ -80,7 +80,7 @@ def split_oversized(text: str, count, max_tokens: int) -> list[str]:
             continue
         words = sent.split()
         step = max(1, int(max_tokens * 0.6))
-        out.extend(" ".join(words[i:i + step]) for i in range(0, len(words), step))
+        out.extend(" ".join(words[i : i + step]) for i in range(0, len(words), step))
     return out
 
 
@@ -145,8 +145,11 @@ def table_to_markdown(page, t, col_gap: float = 9.0) -> str:
     espace horizontal > col_gap points sépare deux colonnes.
     """
     x0, y0, x1, y1 = t.bbox
-    words = [w for w in page.get_text("words")
-             if x0 - 1 <= (w[0] + w[2]) / 2 <= x1 + 1 and y0 - 1 <= (w[1] + w[3]) / 2 <= y1 + 1]
+    words = [
+        w
+        for w in page.get_text("words")
+        if x0 - 1 <= (w[0] + w[2]) / 2 <= x1 + 1 and y0 - 1 <= (w[1] + w[3]) / 2 <= y1 + 1
+    ]
     if not words:
         return ""
     words.sort(key=lambda w: ((w[1] + w[3]) / 2, w[0]))
@@ -189,8 +192,7 @@ def extract_page(page, with_tables: bool, strategy: str = "lines"):
     tables = []
     if with_tables:
         try:
-            tables = [t for t in page.find_tables(strategy=strategy).tables
-                      if t.row_count >= 2 and t.col_count >= 2]
+            tables = [t for t in page.find_tables(strategy=strategy).tables if t.row_count >= 2 and t.col_count >= 2]
         except Exception as exc:  # détection de tableaux : jamais bloquant
             logger.debug("find_tables a échoué sur la page %s : %s", page.number + 1, exc)
 
@@ -253,20 +255,22 @@ def build_chunks(pdf_path: Path, count, args) -> list[dict]:
                     pieces.append((part, "table"))
 
             for content, ctype in pieces:
-                chunks.append({
-                    "point_id": str(uuid.uuid5(NAMESPACE, f"{doc_id}:{page_no}:{idx}")),
-                    "doc_id": doc_id,
-                    "source": pdf_path.name,
-                    "societe": societe,
-                    "exercice": exercice,
-                    "page": page_no,
-                    "chunk_id": f"{doc_id}_p{page_no}_c{idx}",
-                    "chunk_index": idx,
-                    "category": "finance",
-                    "content_type": ctype,
-                    "content": content,
-                    "token_count": count(content),
-                })
+                chunks.append(
+                    {
+                        "point_id": str(uuid.uuid5(NAMESPACE, f"{doc_id}:{page_no}:{idx}")),
+                        "doc_id": doc_id,
+                        "source": pdf_path.name,
+                        "societe": societe,
+                        "exercice": exercice,
+                        "page": page_no,
+                        "chunk_id": f"{doc_id}_p{page_no}_c{idx}",
+                        "chunk_index": idx,
+                        "category": "finance",
+                        "content_type": ctype,
+                        "content": content,
+                        "token_count": count(content),
+                    }
+                )
                 idx += 1
             if page_no % 50 == 0:
                 logger.info("  %s : %d/%d pages traitées (%d chunks)", pdf_path.name, page_no, last, len(chunks))
@@ -287,7 +291,9 @@ def ensure_collection(client, name: str, dim: int, recreate: bool):
     if exists:
         size = client.get_collection(name).config.params.vectors.size
         if size != dim:
-            sys.exit(f"Collection '{name}' existante en dimension {size}, modèle en dimension {dim}. Utilisez --recreate.")
+            sys.exit(
+                f"Collection '{name}' existante en dimension {size}, modèle en dimension {dim}. Utilisez --recreate."
+            )
         logger.info("Collection '%s' existante (dim=%d) : mise à jour des points.", name, dim)
         return
     logger.info("Création de la collection '%s' (dim=%d, Cosine, HNSW m=16, ef_construct=100).", name, dim)
@@ -296,34 +302,40 @@ def ensure_collection(client, name: str, dim: int, recreate: bool):
         vectors_config=qm.VectorParams(size=dim, distance=qm.Distance.COSINE),
         hnsw_config=qm.HnswConfigDiff(m=16, ef_construct=100),
     )
-    for field, schema in [("societe", qm.PayloadSchemaType.KEYWORD),
-                          ("exercice", qm.PayloadSchemaType.INTEGER),
-                          ("page", qm.PayloadSchemaType.INTEGER),
-                          ("category", qm.PayloadSchemaType.KEYWORD),
-                          ("content_type", qm.PayloadSchemaType.KEYWORD)]:
+    for field, schema in [
+        ("societe", qm.PayloadSchemaType.KEYWORD),
+        ("exercice", qm.PayloadSchemaType.INTEGER),
+        ("page", qm.PayloadSchemaType.INTEGER),
+        ("category", qm.PayloadSchemaType.KEYWORD),
+        ("content_type", qm.PayloadSchemaType.KEYWORD),
+    ]:
         client.create_payload_index(collection_name=name, field_name=field, field_schema=schema)
 
 
-def index_chunks(client, embedder, name: str, chunks: list[dict], batch_size: int, encode_batch: int,
-                 resume: bool = False):
+def index_chunks(
+    client, embedder, name: str, chunks: list[dict], batch_size: int, encode_batch: int, resume: bool = False
+):
     from qdrant_client.http import models as qm
 
     for i in range(0, len(chunks), batch_size):
-        batch = chunks[i:i + batch_size]
+        batch = chunks[i : i + batch_size]
         if resume:
-            found = client.retrieve(collection_name=name, ids=[c["point_id"] for c in batch],
-                                    with_payload=False, with_vectors=False)
+            found = client.retrieve(
+                collection_name=name, ids=[c["point_id"] for c in batch], with_payload=False, with_vectors=False
+            )
             done = {str(r.id) for r in found}
             batch = [c for c in batch if c["point_id"] not in done]
             if not batch:
                 logger.info("  %d/%d chunks déjà indexés (reprise)", min(i + batch_size, len(chunks)), len(chunks))
                 continue
-        vectors = embedder.encode([c["content"] for c in batch], batch_size=encode_batch,
-                                  normalize_embeddings=True, show_progress_bar=False)
+        vectors = embedder.encode(
+            [c["content"] for c in batch], batch_size=encode_batch, normalize_embeddings=True, show_progress_bar=False
+        )
         points = [
-            qm.PointStruct(id=c["point_id"], vector=vec.tolist(),
-                           payload={k: v for k, v in c.items() if k != "point_id"})
-            for c, vec in zip(batch, vectors)
+            qm.PointStruct(
+                id=c["point_id"], vector=vec.tolist(), payload={k: v for k, v in c.items() if k != "point_id"}
+            )
+            for c, vec in zip(batch, vectors, strict=False)
         ]
         client.upsert(collection_name=name, points=points, wait=True)
         logger.info("  %d/%d chunks indexés", min(i + batch_size, len(chunks)), len(chunks))
@@ -344,8 +356,16 @@ def report(name: str, chunks: list[dict]):
         return
     toks = [c["token_count"] for c in chunks]
     n_tab = sum(c["content_type"] == "table" for c in chunks)
-    logger.info("%s : %d chunks (%d texte, %d tableaux) | tokens min/moy/max = %d/%d/%d",
-                name, len(chunks), len(chunks) - n_tab, n_tab, min(toks), int(mean(toks)), max(toks))
+    logger.info(
+        "%s : %d chunks (%d texte, %d tableaux) | tokens min/moy/max = %d/%d/%d",
+        name,
+        len(chunks),
+        len(chunks) - n_tab,
+        n_tab,
+        min(toks),
+        int(mean(toks)),
+        max(toks),
+    )
 
 
 def main():
@@ -361,8 +381,12 @@ def main():
     ap.add_argument("--threads", type=int, default=os.cpu_count() or 4, help="threads PyTorch (défaut : tous les CPU)")
     ap.add_argument("--resume", action="store_true", help="saute les chunks déjà présents dans Qdrant")
     ap.add_argument("--limit-pages", type=int, default=0, help="n'ingère que les N premières pages (test)")
-    ap.add_argument("--table-strategy", choices=["lines", "text"], default="lines",
-                    help="détection des tableaux : lines (bordures) ou text (alignement)")
+    ap.add_argument(
+        "--table-strategy",
+        choices=["lines", "text"],
+        default="lines",
+        help="détection des tableaux : lines (bordures) ou text (alignement)",
+    )
     ap.add_argument("--no-tables", action="store_true", help="désactive la détection de tableaux")
     ap.add_argument("--recreate", action="store_true", help="supprime puis recrée la collection")
     ap.add_argument("--dry-run", action="store_true", help="chunking seul : ni modèle, ni Qdrant")
@@ -376,6 +400,7 @@ def main():
     t0 = time.time()
     if args.dry_run:
         from transformers import AutoTokenizer
+
         tokenizer = AutoTokenizer.from_pretrained(args.model)
         tokenizer.model_max_length = 10**7
         count = make_counter(tokenizer)
@@ -390,10 +415,10 @@ def main():
         logger.info("Dry-run terminé en %.1f s.", time.time() - t0)
         return
 
+    import torch
     from qdrant_client import QdrantClient
     from sentence_transformers import SentenceTransformer
 
-    import torch
     torch.set_num_threads(args.threads)
     logger.info("Threads PyTorch : %d", torch.get_num_threads())
     logger.info("Chargement du modèle d'embeddings : %s (1re exécution : téléchargement)...", args.model)
@@ -419,7 +444,9 @@ def main():
         total += len(chunks)
 
     n = client.count(args.collection, exact=True).count
-    logger.info("Terminé en %.1f s : %d chunks traités, %d points dans '%s'.", time.time() - t0, total, n, args.collection)
+    logger.info(
+        "Terminé en %.1f s : %d chunks traités, %d points dans '%s'.", time.time() - t0, total, n, args.collection
+    )
 
 
 if __name__ == "__main__":
