@@ -10,6 +10,7 @@ Mode interactif (modèle chargé UNE fois, puis questions à la suite) :
   python scripts/search_test.py --interactive
   Commandes : /societe orange  /exercice 2024  /page 12  /type table  /k 3  /reset  /filtres  /aide  /q
 """
+
 from __future__ import annotations
 
 import argparse
@@ -20,8 +21,10 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-HELP = ("Commandes : /societe NOM | /exercice AAAA | /page N | /type text|table | /k N | "
-        "/reset | /filtres | /aide | /q\n(une commande sans valeur efface le filtre correspondant)")
+HELP = (
+    "Commandes : /societe NOM | /exercice AAAA | /page N | /type text|table | /k N | "
+    "/reset | /filtres | /aide | /q\n(une commande sans valeur efface le filtre correspondant)"
+)
 
 
 def build_filter(f: dict):
@@ -44,8 +47,9 @@ def run_query(client, embedder, collection: str, query: str, filters: dict, top_
     vector = embedder.encode(query, normalize_embeddings=True).tolist()
     t_embed = time.perf_counter() - t1
     t2 = time.perf_counter()
-    points = client.query_points(collection_name=collection, query=vector, query_filter=build_filter(filters),
-                                 limit=top_k, with_payload=True).points
+    points = client.query_points(
+        collection_name=collection, query=vector, query_filter=build_filter(filters), limit=top_k, with_payload=True
+    ).points
     return points, t_embed, time.perf_counter() - t2
 
 
@@ -62,8 +66,10 @@ def print_results(query, collection, top_k, filters, points, t_embed, t_search, 
     for rank, pt in enumerate(points, 1):
         p = pt.payload or {}
         extrait = " ".join(str(p.get("content", "")).split())[:chars]
-        print(f"\n[Rang {rank}] Score : {pt.score:.4f} | {p.get('societe')} {p.get('exercice')} | "
-              f"{p.get('source')} | page {p.get('page')} | {p.get('content_type')}")
+        print(
+            f"\n[Rang {rank}] Score : {pt.score:.4f} | {p.get('societe')} {p.get('exercice')} | "
+            f"{p.get('source')} | page {p.get('page')} | {p.get('content_type')}"
+        )
         print(f"   {extrait}...")
     print(f"\n{line}\n")
 
@@ -107,8 +113,10 @@ def apply_command(line: str, filters: dict, state: dict) -> str | None:
 def interactive(client, embedder, args, t_load: float):
     t = time.perf_counter()
     embedder.encode("préchauffage", normalize_embeddings=True)
-    print(f"Modèle prêt (chargement {t_load:.1f} s, préchauffage {time.perf_counter() - t:.1f} s). "
-          f"Collection : {args.collection}\n{HELP}")
+    print(
+        f"Modèle prêt (chargement {t_load:.1f} s, préchauffage {time.perf_counter() - t:.1f} s). "
+        f"Collection : {args.collection}\n{HELP}"
+    )
     filters = {"societe": args.societe, "exercice": args.exercice, "page": args.page, "type": args.type}
     state = {"k": args.top_k}
     while True:
@@ -149,8 +157,7 @@ def main():
     t0 = time.perf_counter()
     embedder = SentenceTransformer(args.model)
     t_load = time.perf_counter() - t0
-    client = QdrantClient(host=os.getenv("QDRANT_HOST", "localhost"),
-                          port=int(os.getenv("QDRANT_REST_PORT", 6333)))
+    client = QdrantClient(host=os.getenv("QDRANT_HOST", "localhost"), port=int(os.getenv("QDRANT_REST_PORT", 6333)))
 
     if args.interactive:
         interactive(client, embedder, args, t_load)
