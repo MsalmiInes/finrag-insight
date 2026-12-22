@@ -1,4 +1,5 @@
 """Sondes de disponibilité (PostgreSQL, Qdrant), avec délai maximal pour ne jamais bloquer /health."""
+
 import asyncio
 import os
 
@@ -22,8 +23,9 @@ async def check_postgres() -> bool:
 def _qdrant_probe() -> bool:
     from qdrant_client import QdrantClient
 
-    client = QdrantClient(host=os.getenv("QDRANT_HOST", "localhost"),
-                          port=int(os.getenv("QDRANT_REST_PORT", 6333)), timeout=3)
+    client = QdrantClient(
+        host=os.getenv("QDRANT_HOST", "localhost"), port=int(os.getenv("QDRANT_REST_PORT", 6333)), timeout=3
+    )
     client.get_collections()
     return True
 

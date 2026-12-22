@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Ajoute à data/benchmark_golden.json les candidats que tu as validés (valide_humainement = true)."""
+
 import json
 from pathlib import Path
 
@@ -18,9 +19,18 @@ def merge(gold: list[dict], candidates: list[dict]) -> tuple[list[dict], list[di
         if c["question"].strip().lower() in questions:
             continue
         number += 1
-        gold.append({"id": f"Q{number}", "question": c["question"], "ground_truth": c["ground_truth"],
-                     "societe": c["societe"], "page": c["page"], "preuve": c["preuve"],
-                     "ground_truth_contexts": c["ground_truth_contexts"], "valide_humainement": True})
+        gold.append(
+            {
+                "id": f"Q{number}",
+                "question": c["question"],
+                "ground_truth": c["ground_truth"],
+                "societe": c["societe"],
+                "page": c["page"],
+                "preuve": c["preuve"],
+                "ground_truth_contexts": c["ground_truth_contexts"],
+                "valide_humainement": True,
+            }
+        )
         questions.add(c["question"].strip().lower())
     return gold, rest
 

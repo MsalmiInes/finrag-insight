@@ -1,4 +1,5 @@
 """Endpoints de chat : streaming SSE (principal) et réponse complète (évaluations, clients simples)."""
+
 import time
 
 from fastapi import APIRouter, HTTPException
@@ -19,9 +20,10 @@ async def chat_stream(payload: QueryRequest):
 
     ```
     curl -N -X POST http://localhost:8000/api/v1/chat/stream -H "Content-Type: application/json" \\
-         -d '{"prompt": "Quel est le capital social de TotalEnergies SE au 31 décembre 2024 ?", "filters": {"societe": "totalenergies"}}'
+         -d '{"prompt": "Quel est le chiffre d affaires d Orange en 2024 ?", "filters": {"societe": "orange"}}'
     ```
     """
+
     async def publisher():
         async for event in stream_exchange(payload, get_engine, save_exchange):
             yield {"data": event.to_sse()}
@@ -41,5 +43,10 @@ async def chat_sync(payload: QueryRequest):
             citations = event.citations or []
         elif event.type == "error":
             raise HTTPException(status_code=503, detail=event.message)
-    return QueryResponse(session_id=payload.session_id, query=payload.prompt, response="".join(tokens).strip(),
-                         citations=citations, latency_ms=round((time.perf_counter() - t0) * 1000, 2))
+    return QueryResponse(
+        session_id=payload.session_id,
+        query=payload.prompt,
+        response="".join(tokens).strip(),
+        citations=citations,
+        latency_ms=round((time.perf_counter() - t0) * 1000, 2),
+    )

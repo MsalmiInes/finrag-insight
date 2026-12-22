@@ -1,6 +1,8 @@
 """Tests de la logique de streaming et des DTOs (moteur et LLM factices : ni Qdrant, ni réseau, ni base)."""
+
 import asyncio
 import urllib.error
+from email.message import Message
 
 import pytest
 from pydantic import ValidationError
@@ -9,10 +11,24 @@ from app.schemas.chat import QueryRequest, StreamChunkDTO
 from app.services.rag_stream import NO_ANSWER, aiter_sync, generate_events, public_error, stream_exchange, to_citation
 
 CHUNKS = [
-    {"chunk_id": "lvmh_2024_p16_c1", "source": "lvmh_2024.pdf", "page": 16, "societe": "lvmh",
-     "content_type": "table", "content": "Mode et   Maroquinerie | 51 %", "score_cross": 0.97},
-    {"chunk_id": "lvmh_2024_p13_c2", "source": "lvmh_2024.pdf", "page": 13, "societe": "lvmh",
-     "content_type": "text", "content": "Scope 1 : 117 510 tCO2e", "score_cross": 1.7},  # hors bornes
+    {
+        "chunk_id": "lvmh_2024_p16_c1",
+        "source": "lvmh_2024.pdf",
+        "page": 16,
+        "societe": "lvmh",
+        "content_type": "table",
+        "content": "Mode et   Maroquinerie | 51 %",
+        "score_cross": 0.97,
+    },
+    {
+        "chunk_id": "lvmh_2024_p13_c2",
+        "source": "lvmh_2024.pdf",
+        "page": 13,
+        "societe": "lvmh",
+        "content_type": "text",
+        "content": "Scope 1 : 117 510 tCO2e",
+        "score_cross": 1.7,
+    },  # hors bornes
 ]
 
 
@@ -29,18 +45,21 @@ class FakeEngine:
 def provider(engine):
     async def get():
         return engine
+
     return get
 
 
 def fake_llm(tokens):
     def llm(question, chunks):
         yield from tokens
+
     return llm
 
 
 def collect(agen):
     async def run():
         return [e async for e in agen]
+
     return asyncio.run(run())
 
 
@@ -77,7 +96,7 @@ def test_no_chunks_means_no_llm_call():
 
 def test_llm_failure_becomes_error_event_without_secrets():
     def llm(question, chunks):
-        raise urllib.error.HTTPError("https://api.example/chat", 429, "Too Many Requests", {}, None)
+        raise urllib.error.HTTPError("https://api.example/chat", 429, "Too Many Requests", Message(), None)
         yield  # pragma: no cover
 
     events = collect(generate_events(QueryRequest(prompt="Une question"), provider(FakeEngine()), llm))
@@ -108,8 +127,9 @@ def test_persistence_called_once_before_done():
         order.append("save")
 
     async def run():
-        async for e in stream_exchange(QueryRequest(prompt="Une question", session_id="abc"),
-                                       provider(FakeEngine()), save, fake_llm(["a", "b"])):
+        async for e in stream_exchange(
+            QueryRequest(prompt="Une question", session_id="abc"), provider(FakeEngine()), save, fake_llm(["a", "b"])
+        ):
             order.append(e.type)
 
     asyncio.run(run())
@@ -123,8 +143,9 @@ def test_persistence_failure_does_not_break_the_stream():
     async def save(**kwargs):
         raise OSError("base indisponible")
 
-    events = collect(stream_exchange(QueryRequest(prompt="Une question"), provider(FakeEngine()), save,
-                                     fake_llm(["ok"])))
+    events = collect(
+        stream_exchange(QueryRequest(prompt="Une question"), provider(FakeEngine()), save, fake_llm(["ok"]))
+    )
     assert events[-1].type == "done"
 
 
@@ -169,12 +190,20 @@ def test_aiter_sync_does_not_block_the_loop():
     assert ticks >= 5  # la boucle a continué de tourner pendant les attentes du générateur bloquant
 
 
-@pytest.mark.parametrize("bad", [
-    {"prompt": ""}, {"prompt": "  "}, {"prompt": "ab"}, {"prompt": "x" * 2001},
-    {"prompt": "Question valide", "top_k": 0}, {"prompt": "Question valide", "top_k": 21},
-    {"prompt": "Question valide", "extra": 1}, {"prompt": "Question valide", "session_id": "a b"},
-    {"prompt": "Question valide", "filters": {"page": "3"}},
-])
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"prompt": ""},
+        {"prompt": "  "},
+        {"prompt": "ab"},
+        {"prompt": "x" * 2001},
+        {"prompt": "Question valide", "top_k": 0},
+        {"prompt": "Question valide", "top_k": 21},
+        {"prompt": "Question valide", "extra": 1},
+        {"prompt": "Question valide", "session_id": "a b"},
+        {"prompt": "Question valide", "filters": {"page": "3"}},
+    ],
+)
 def test_invalid_requests_rejected(bad):
     with pytest.raises(ValidationError):
         QueryRequest(**bad)

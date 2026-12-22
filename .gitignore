@@ -31,3 +31,9 @@ qdrant_storage/
 .DS_Store
 !data/raw/echantillon_*.pdf
 *.swp
+.coverage
+coverage.xml
+coverage.json
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

@@ -1,4 +1,5 @@
 """Configuration lue dans l'environnement (.env). Aucun secret n'est écrit dans le code."""
+
 import os
 from urllib.parse import quote_plus
 

@@ -1,0 +1,17 @@
+# Dépendances minimales pour la CI : AUCUN torch / sentence-transformers (les tests utilisent des doublures).
+fastapi
+uvicorn[standard]
+sse-starlette
+sqlalchemy[asyncio]
+asyncpg
+aiosqlite
+httpx
+pydantic
+python-dotenv
+rank-bm25
+qdrant-client
+pytest
+pytest-asyncio
+pytest-cov
+ruff==0.17.8
+mypy

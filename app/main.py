@@ -4,6 +4,7 @@ Lancement (depuis la racine du projet) :
     uvicorn app.main:app --reload --port 8000
 Swagger : http://localhost:8000/docs
 """
+
 import asyncio
 import logging
 import os
@@ -30,8 +31,10 @@ async def lifespan(application: FastAPI):
             await conn.run_sync(Base.metadata.create_all)
         log.info("Schéma PostgreSQL vérifié.")
     except Exception:  # noqa: BLE001
-        log.exception("PostgreSQL indisponible : l'API démarre, mais l'historique ne sera pas enregistré "
-                      "(vérifier docker compose ps et POSTGRES_* dans .env)")
+        log.exception(
+            "PostgreSQL indisponible : l'API démarre, mais l'historique ne sera pas enregistré "
+            "(vérifier docker compose ps et POSTGRES_* dans .env)"
+        )
     warm_up = None
     if os.getenv("RAG_WARMUP", "1") != "0":
         warm_up = asyncio.create_task(rag_service.warm_up())  # le serveur répond pendant le chargement
@@ -44,7 +47,7 @@ async def lifespan(application: FastAPI):
 app = FastAPI(
     title="FinRAG-Insight API",
     description="RAG financier asynchrone : recherche hybride (dense + BM25 + RRF), reranking Cross-Encoder, "
-                "réponse du LLM en streaming SSE, historique PostgreSQL.",
+    "réponse du LLM en streaming SSE, historique PostgreSQL.",
     version="1.0.0",
     lifespan=lifespan,
 )

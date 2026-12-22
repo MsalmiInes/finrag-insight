@@ -1,4 +1,5 @@
 """Moteur RAG hybride : Qdrant (dense) + BM25 (sparse) -> RRF -> Cross-Encoder -> LLM."""
+
 from __future__ import annotations
 
 import asyncio
@@ -8,7 +9,8 @@ import re
 import time
 import unicodedata
 import urllib.request
-from typing import AsyncGenerator, Iterator
+from collections.abc import AsyncGenerator, Iterator
+from typing import Any
 
 try:
     from dotenv import load_dotenv
@@ -17,8 +19,54 @@ try:
 except ImportError:  # pragma: no cover
     pass
 
-STOPWORDS = set("a au aux avec ce ces dans de des du d en est et il elle l la le les leur n ne ou par pas "
-                "pour qu que quel quelle quels quelles qui s sa se ses son sont sur un une y".split())
+STOPWORDS = set(
+    [
+        "a",
+        "au",
+        "aux",
+        "avec",
+        "ce",
+        "ces",
+        "dans",
+        "de",
+        "des",
+        "du",
+        "d",
+        "en",
+        "est",
+        "et",
+        "il",
+        "elle",
+        "l",
+        "la",
+        "le",
+        "les",
+        "leur",
+        "n",
+        "ne",
+        "ou",
+        "par",
+        "pas",
+        "pour",
+        "qu",
+        "que",
+        "quel",
+        "quelle",
+        "quels",
+        "quelles",
+        "qui",
+        "s",
+        "sa",
+        "se",
+        "ses",
+        "son",
+        "sont",
+        "sur",
+        "un",
+        "une",
+        "y",
+    ]
+)
 
 SYSTEM_PROMPT = (
     "Tu es un assistant d'analyse financière. Réponds en français, UNIQUEMENT à partir des extraits fournis. "
@@ -59,8 +107,9 @@ def plain_table(text: str) -> str:
 
 
 def build_context(chunks: list[dict]) -> str:
-    return "\n\n".join(f"[Extrait {i} | {c.get('source')} | p. {c.get('page')}]\n{c['content']}"
-                       for i, c in enumerate(chunks, 1))
+    return "\n\n".join(
+        f"[Extrait {i} | {c.get('source')} | p. {c.get('page')}]\n{c['content']}" for i, c in enumerate(chunks, 1)
+    )
 
 
 def llm_settings() -> tuple[str, str, str]:
@@ -73,13 +122,24 @@ def llm_settings() -> tuple[str, str, str]:
 def stream_llm(question: str, chunks: list[dict]) -> Iterator[str]:
     """Appel en streaming à une API compatible OpenAI (/chat/completions)."""
     base, key, model = llm_settings()
-    body = {"model": model, "stream": True, "temperature": 0,
-            "messages": [{"role": "system", "content": SYSTEM_PROMPT},
-                         {"role": "user", "content": f"{build_context(chunks)}\n\nQuestion : {question}"}]}
+    body = {
+        "model": model,
+        "stream": True,
+        "temperature": 0,
+        "messages": [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": f"{build_context(chunks)}\n\nQuestion : {question}"},
+        ],
+    }
     request = urllib.request.Request(
-        f"{base}/chat/completions", data=json.dumps(body).encode(),
-        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json",
-                 "User-Agent": "finrag-insight/0.3"})
+        f"{base}/chat/completions",
+        data=json.dumps(body).encode(),
+        headers={
+            "Authorization": f"Bearer {key}",
+            "Content-Type": "application/json",
+            "User-Agent": "finrag-insight/0.3",
+        },
+    )
     with urllib.request.urlopen(request, timeout=120) as response:
         for raw in response:
             line = raw.decode("utf-8").strip()
@@ -95,14 +155,22 @@ def stream_llm(question: str, chunks: list[dict]) -> Iterator[str]:
 
 
 class HybridRAGEngine:
-    def __init__(self, collection: str | None = None, reranker_max_length: int = 512,
-                 client=None, embedder=None, reranker=None, bm25_class=None):
+    def __init__(
+        self,
+        collection: str | None = None,
+        reranker_max_length: int = 512,
+        client: Any = None,
+        embedder: Any = None,
+        reranker: Any = None,
+        bm25_class: Any = None,
+    ):
         self.collection = collection or os.getenv("QDRANT_COLLECTION_NAME", "finrag_docs")
         if client is None:
             from qdrant_client import QdrantClient
 
-            client = QdrantClient(host=os.getenv("QDRANT_HOST", "localhost"),
-                                  port=int(os.getenv("QDRANT_REST_PORT", 6333)), timeout=120)
+            client = QdrantClient(
+                host=os.getenv("QDRANT_HOST", "localhost"), port=int(os.getenv("QDRANT_REST_PORT", 6333)), timeout=120
+            )
         if embedder is None:
             from sentence_transformers import SentenceTransformer
 
@@ -110,10 +178,13 @@ class HybridRAGEngine:
         if reranker is None:
             from sentence_transformers import CrossEncoder
 
-            reranker = CrossEncoder(os.getenv("RERANKER_MODEL_NAME", "BAAI/bge-reranker-base"),
-                                    max_length=reranker_max_length)
+            reranker = CrossEncoder(
+                os.getenv("RERANKER_MODEL_NAME", "BAAI/bge-reranker-base"), max_length=reranker_max_length
+            )
         if bm25_class is None:
-            from rank_bm25 import BM25Okapi as bm25_class
+            from rank_bm25 import BM25Okapi
+
+            bm25_class = BM25Okapi
         self.client, self.embedder, self.reranker = client, embedder, reranker
 
         self.docs = self._load_corpus()
@@ -122,16 +193,19 @@ class HybridRAGEngine:
         self.bm25 = bm25_class([tokenize(d["content"]) for d in self.docs])
 
     def _load_corpus(self) -> list[dict]:
-        docs, offset = [], None
+        docs: list[dict] = []
+        offset: Any = None
         while True:
-            points, offset = self.client.scroll(collection_name=self.collection, limit=256, offset=offset,
-                                                with_payload=True, with_vectors=False)
+            points, offset = self.client.scroll(
+                collection_name=self.collection, limit=256, offset=offset, with_payload=True, with_vectors=False
+            )
             docs.extend(dict(p.payload) for p in points)
             if offset is None:
                 return docs
 
-    def dense_search(self, query: str, limit: int = 20, filters: dict | None = None,
-                     timings: dict | None = None) -> list[dict]:
+    def dense_search(
+        self, query: str, limit: int = 20, filters: dict | None = None, timings: dict | None = None
+    ) -> list[dict]:
         t0 = time.perf_counter()
         vector = self.embedder.encode(query, normalize_embeddings=True).tolist()
         t1 = time.perf_counter()
@@ -139,10 +213,12 @@ class HybridRAGEngine:
         if filters:
             from qdrant_client.http import models as qm
 
-            query_filter = qm.Filter(must=[qm.FieldCondition(key=k, match=qm.MatchValue(value=v))
-                                           for k, v in filters.items()])
-        points = self.client.query_points(collection_name=self.collection, query=vector, limit=limit,
-                                          query_filter=query_filter, with_payload=True).points
+            query_filter = qm.Filter(
+                must=[qm.FieldCondition(key=k, match=qm.MatchValue(value=v)) for k, v in filters.items()]
+            )
+        points = self.client.query_points(
+            collection_name=self.collection, query=vector, limit=limit, query_filter=query_filter, with_payload=True
+        ).points
         if timings is not None:
             timings["encodage"] = (t1 - t0) * 1000
             timings["qdrant"] = (time.perf_counter() - t1) * 1000
@@ -158,7 +234,7 @@ class HybridRAGEngine:
         if not candidates:
             return []
         scores = self.reranker.predict([[query, plain_table(c["content"])] for c in candidates], batch_size=4)
-        scored = [{**c, "score_cross": float(s)} for c, s in zip(candidates, scores)]
+        scored = [{**c, "score_cross": float(s)} for c, s in zip(candidates, scores, strict=True)]
         return sorted(scored, key=lambda c: c["score_cross"], reverse=True)[:top_k]
 
     def search(self, query: str, filters: dict | None = None, candidates: int = 20, top_k: int = 5) -> dict:
@@ -177,7 +253,7 @@ class HybridRAGEngine:
     def answer(self, query: str, filters: dict | None = None, **kwargs) -> dict:
         result = self.search(query, filters, **kwargs)
         t0 = time.perf_counter()
-        tokens = []
+        tokens: list[str] = []
         for token in stream_llm(query, result["final"]):
             if not tokens:
                 result["timings"]["ttft"] = (time.perf_counter() - t0) * 1000
@@ -197,6 +273,5 @@ async def query_rag(query: str) -> AsyncGenerator[str, None]:
         _engine = await asyncio.to_thread(HybridRAGEngine)
     result = await asyncio.to_thread(_engine.search, query)
     stream = stream_llm(query, result["final"])
-    end = object()
-    while (token := await asyncio.to_thread(next, stream, end)) is not end:
+    while (token := await asyncio.to_thread(next, stream, None)) is not None:
         yield token
