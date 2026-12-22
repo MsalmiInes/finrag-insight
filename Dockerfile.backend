@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# NON TESTÉ dans l'environnement de rédaction (pas de Docker) : à valider avec `docker build`.
+# Image construite et démarrée avec succès (docker build + docker run, 22/12/2026).
 FROM python:3.12-slim AS builder
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 WORKDIR /build

@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# NON TESTÉ dans l'environnement de rédaction (pas de Docker). Nécessite `output: "standalone"` dans next.config.mjs.
+# Image construite et démarrée avec succès (docker build + docker run, 22/12/2026).
 FROM node:20-alpine AS deps
 WORKDIR /app
 COPY frontend/package.json frontend/package-lock.json ./
