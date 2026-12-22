@@ -4,11 +4,14 @@ Le moteur de la séance 3 (HybridRAGEngine, stream_llm) est synchrone et bloquan
 dans des threads (asyncio.to_thread / run_in_executor) pour ne jamais bloquer la boucle d'événements.
 Ce module ne dépend ni de FastAPI ni de SQLAlchemy : il se teste seul.
 """
+
 import asyncio
+import contextlib
 import logging
 import time
 import urllib.error
-from typing import AsyncIterator, Awaitable, Callable, Iterator
+from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
+from typing import Any
 
 from app.schemas.chat import ChunkCitation, QueryRequest, StreamChunkDTO, utcnow
 from app.services import rag_engine
@@ -16,7 +19,6 @@ from app.services import rag_engine
 log = logging.getLogger("finrag.stream")
 
 NO_ANSWER = "Je ne trouve pas cette information dans les documents."
-_END = object()
 
 
 async def aiter_sync(iterator: Iterator[str]) -> AsyncIterator[str]:
@@ -24,17 +26,15 @@ async def aiter_sync(iterator: Iterator[str]) -> AsyncIterator[str]:
     loop = asyncio.get_running_loop()
     try:
         while True:
-            item = await loop.run_in_executor(None, next, iterator, _END)
-            if item is _END:
+            item = await loop.run_in_executor(None, next, iterator, None)
+            if item is None:
                 return
             yield item
     finally:
         close = getattr(iterator, "close", None)
         if close:
-            try:
+            with contextlib.suppress(ValueError):  # générateur encore en cours d'exécution dans son thread
                 close()
-            except ValueError:  # générateur encore en cours d'exécution dans son thread
-                pass
 
 
 def to_citation(chunk: dict) -> ChunkCitation:
@@ -65,16 +65,19 @@ def public_error(exc: Exception) -> str:
 
 async def generate_events(
     payload: QueryRequest,
-    engine_provider: Callable[[], Awaitable[object]],
+    engine_provider: Callable[[], Awaitable[Any]],
     llm_stream: Callable[[str, list[dict]], Iterator[str]] | None = None,
 ) -> AsyncIterator[StreamChunkDTO]:
     """Émet : status -> sources -> token... -> done (ou error)."""
     t0 = time.perf_counter()
     llm = llm_stream or rag_engine.stream_llm
     try:
-        yield StreamChunkDTO(type="status", step="retrieval",
-                             message="Recherche hybride (dense + BM25 + RRF) puis reranking Cross-Encoder "
-                                     "(environ 30 s sur CPU ; le premier appel charge aussi le moteur)...")
+        yield StreamChunkDTO(
+            type="status",
+            step="retrieval",
+            message="Recherche hybride (dense + BM25 + RRF) puis reranking Cross-Encoder "
+            "(environ 30 s sur CPU ; le premier appel charge aussi le moteur)...",
+        )
         engine = await engine_provider()
         result = await asyncio.to_thread(engine.search, payload.prompt, payload.filters, top_k=payload.top_k)
         chunks = result["final"]
@@ -95,9 +98,12 @@ async def generate_events(
                 yield StreamChunkDTO(type="token", content=token)
             timings["generation"] = (time.perf_counter() - t_llm) * 1000
 
-        yield StreamChunkDTO(type="done", session_id=payload.session_id,
-                             total_latency_ms=round((time.perf_counter() - t0) * 1000, 2),
-                             timings_ms={k: round(v, 1) for k, v in timings.items()})
+        yield StreamChunkDTO(
+            type="done",
+            session_id=payload.session_id,
+            total_latency_ms=round((time.perf_counter() - t0) * 1000, 2),
+            timings_ms={k: round(v, 1) for k, v in timings.items()},
+        )
     except Exception as exc:  # noqa: BLE001 - toute erreur devient un événement « error » normalisé
         log.exception("Échec du traitement de la requête (session %s)", payload.session_id)
         yield StreamChunkDTO(type="error", message=public_error(exc))
@@ -105,7 +111,7 @@ async def generate_events(
 
 async def stream_exchange(
     payload: QueryRequest,
-    engine_provider: Callable[[], Awaitable[object]],
+    engine_provider: Callable[[], Awaitable[Any]],
     save: Callable[..., Awaitable[None]] | None = None,
     llm_stream: Callable[[str, list[dict]], Iterator[str]] | None = None,
 ) -> AsyncIterator[StreamChunkDTO]:
@@ -121,8 +127,14 @@ async def stream_exchange(
             tokens.append(event.content or "")
         elif event.type == "done" and save is not None:
             try:
-                await save(session_id=payload.session_id, prompt=payload.prompt, answer="".join(tokens),
-                           citations=citations, latency_ms=event.total_latency_ms, started_at=started)
+                await save(
+                    session_id=payload.session_id,
+                    prompt=payload.prompt,
+                    answer="".join(tokens),
+                    citations=citations,
+                    latency_ms=event.total_latency_ms,
+                    started_at=started,
+                )
             except Exception:  # noqa: BLE001
                 log.exception("Persistance impossible (session %s)", payload.session_id)
         yield event

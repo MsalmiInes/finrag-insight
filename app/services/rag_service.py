@@ -1,4 +1,5 @@
 """Cycle de vie du moteur RAG : chargé une seule fois (environ 1 minute), partagé par toutes les requêtes."""
+
 import asyncio
 import logging
 

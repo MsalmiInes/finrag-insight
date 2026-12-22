@@ -6,6 +6,7 @@
   python scripts/rag_hybrid_poc.py --query "..." --societe lvmh --generate
 Dans le mode interactif : /societe NOM, /reset, /gen (réponse du LLM on/off), /q
 """
+
 import argparse
 import sys
 import time
@@ -25,11 +26,15 @@ def show(engine, query, filters, args, generate):
     run = engine.answer if generate else engine.search
     result = run(query, filters or None, candidates=args.candidates)
     print(f"\n{'=' * 100}\nQuestion : {query}\nFiltre : {filters or 'aucun'}")
-    print("\n| Rang | Dense seul (chunk, page) | Cosine | Après reranker (chunk, page) | Cross-Encoder | Rang dense / BM25 |")
+    print(
+        "\n| Rang | Dense seul (chunk, page) | Cosine | Après reranker (chunk, page) | Cross-Encoder | Rang dense / BM25 |"
+    )
     print("| :-: | :-- | :-: | :-- | :-: | :-: |")
-    for i, (d, r) in enumerate(zip(result["dense"][:5], result["final"]), 1):
-        print(f"| {i} | {d['chunk_id']} (p. {d['page']}) | {d['score_dense']:.4f} | {r['chunk_id']} (p. {r['page']}) "
-              f"| {r['score_cross']:.4f} | {r.get('rang_dense', '-')} / {r.get('rang_sparse', '-')} |")
+    for i, (d, r) in enumerate(zip(result["dense"][:5], result["final"], strict=False), 1):
+        print(
+            f"| {i} | {d['chunk_id']} (p. {d['page']}) | {d['score_dense']:.4f} | {r['chunk_id']} (p. {r['page']}) "
+            f"| {r['score_cross']:.4f} | {r.get('rang_dense', '-')} / {r.get('rang_sparse', '-')} |"
+        )
     for title, hits in (("DENSE SEUL", result["dense"][:3]), ("APRÈS RERANKING", result["final"][:3])):
         print(f"\n--- {title} : extraits ---")
         for i, h in enumerate(hits, 1):

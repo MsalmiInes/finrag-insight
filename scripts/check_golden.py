@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Retrouve dans finrag_docs les chunks qui contiennent chaque preuve du golden dataset (sans modèle)."""
+
 import json
 import re
 import sys
@@ -26,8 +27,13 @@ def main():
     missing = 0
     for item in data:
         expected = item["page"] if "page" in item else item["page_echantillon"] + 99  # échantillon = pages 100 à 130
-        hits = [d for d in docs if d["societe"] == item["societe"] and abs(d["page"] - expected) <= 1
-                and squash(item["preuve"]) in squash(d["content"])]
+        hits = [
+            d
+            for d in docs
+            if d["societe"] == item["societe"]
+            and abs(d["page"] - expected) <= 1
+            and squash(item["preuve"]) in squash(d["content"])
+        ]
         item["ground_truth_contexts"] = [d["chunk_id"] for d in hits]
         item["pages"] = sorted({d["page"] for d in hits})
         missing += not hits

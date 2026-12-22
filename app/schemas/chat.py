@@ -1,5 +1,6 @@
 """DTOs Pydantic v2 de l'API : entrées validées strictement, sorties au format garanti."""
-from datetime import datetime, timezone
+
+from datetime import UTC, datetime
 from typing import Any, Literal
 from uuid import uuid4
 
@@ -10,11 +11,12 @@ ALLOWED_FILTERS = {"societe", "source", "content_type"}
 
 def utcnow() -> datetime:
     """Date UTC sans fuseau (colonnes DateTime « naïves » de PostgreSQL)."""
-    return datetime.now(timezone.utc).replace(tzinfo=None)
+    return datetime.now(UTC).replace(tzinfo=None)
 
 
 class ChunkCitation(BaseModel):
     """Un extrait retenu après reranking et cité dans la réponse."""
+
     model_config = ConfigDict(frozen=True)
 
     chunk_id: str = Field(..., description="Identifiant du chunk dans Qdrant")
@@ -26,20 +28,30 @@ class ChunkCitation(BaseModel):
 
 class QueryRequest(BaseModel):
     """Requête de chat validée. Tout champ inconnu ou hors limites est rejeté (HTTP 422)."""
+
     model_config = ConfigDict(
         extra="forbid",
         str_strip_whitespace=True,
-        json_schema_extra={"example": {"prompt": "Quelle part des émissions de GES du scope 3 de LVMH en 2024 provient "
-                                                 "du groupe d'activités Mode et Maroquinerie ?",
-                                       "session_id": "demo-lvmh-1", "top_k": 5,
-                                       "filters": {"societe": "lvmh"}}},
+        json_schema_extra={
+            "example": {
+                "prompt": "Quelle part des émissions de GES du scope 3 de LVMH provient de la Mode et Maroquinerie ?",
+                "session_id": "demo-lvmh-1",
+                "top_k": 5,
+                "filters": {"societe": "lvmh"},
+            }
+        },
     )
 
-    session_id: str = Field(default_factory=lambda: str(uuid4()), min_length=1, max_length=64,
-                            pattern=r"^[A-Za-z0-9_-]+$", description="Identifiant de session")
+    session_id: str = Field(
+        default_factory=lambda: str(uuid4()),
+        min_length=1,
+        max_length=64,
+        pattern=r"^[A-Za-z0-9_-]+$",
+        description="Identifiant de session",
+    )
     prompt: str = Field(..., min_length=3, max_length=2000, description="Question de l'utilisateur")
     top_k: int = Field(default=5, ge=1, le=20, description="Nombre d'extraits envoyés au LLM après reranking")
-    filters: dict[str, str] | None = Field(default=None, description="Filtre de métadonnées, ex. {\"societe\": \"orange\"}")
+    filters: dict[str, str] | None = Field(default=None, description='Filtre de métadonnées, ex. {"societe": "orange"}')
 
     @field_validator("filters")
     @classmethod
@@ -54,6 +66,7 @@ class QueryRequest(BaseModel):
 
 class StreamChunkDTO(BaseModel):
     """Une « pulsation » SSE. Le champ `type` détermine les autres champs présents."""
+
     type: Literal["status", "sources", "token", "done", "error"]
     step: str | None = None
     message: str | None = None
@@ -69,6 +82,7 @@ class StreamChunkDTO(BaseModel):
 
 class QueryResponse(BaseModel):
     """Réponse complète (endpoint non-streaming)."""
+
     session_id: str
     query: str
     response: str

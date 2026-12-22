@@ -1,4 +1,5 @@
 """Tests sans modèle ni réseau : composants simulés."""
+
 import asyncio
 import io
 import sys
@@ -33,8 +34,17 @@ class FakeBM25:
 
 
 def point(i, text, societe="lvmh"):
-    return types.SimpleNamespace(payload={"chunk_id": f"c{i}", "content": text, "page": i, "source": "x.pdf",
-                                          "societe": societe, "content_type": "text"}, score=1 - i / 100)
+    return types.SimpleNamespace(
+        payload={
+            "chunk_id": f"c{i}",
+            "content": text,
+            "page": i,
+            "source": "x.pdf",
+            "societe": societe,
+            "content_type": "text",
+        },
+        score=1 - i / 100,
+    )
 
 
 DOCS = [point(i, "texte général") for i in range(1, 30)] + [point(30, "9,1 tonnes de cuivre")]
@@ -43,15 +53,14 @@ DOCS = [point(i, "texte général") for i in range(1, 30)] + [point(30, "9,1 ton
 class FakeClient:
     def scroll(self, collection_name, limit, offset, **kwargs):
         start = offset or 0
-        return DOCS[start:start + 10], (start + 10 if start + 10 < len(DOCS) else None)
+        return DOCS[start : start + 10], (start + 10 if start + 10 < len(DOCS) else None)
 
     def query_points(self, **kwargs):
-        return types.SimpleNamespace(points=DOCS[:kwargs["limit"]])
+        return types.SimpleNamespace(points=DOCS[: kwargs["limit"]])
 
 
 def make_engine():
-    return E.HybridRAGEngine(client=FakeClient(), embedder=FakeEmbedder(), reranker=FakeReranker(),
-                             bm25_class=FakeBM25)
+    return E.HybridRAGEngine(client=FakeClient(), embedder=FakeEmbedder(), reranker=FakeReranker(), bm25_class=FakeBM25)
 
 
 def fake_stream(monkeypatch, *tokens):

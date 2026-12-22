@@ -7,8 +7,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import merge_golden  # noqa: E402
 import propose_golden as P  # noqa: E402
 
-CHUNK = {"chunk_id": "orange_2024_p50_c9", "societe": "orange", "page": 50, "exercice": 2024, "token_count": 120,
-         "content": "| Endettement financier net | 22 482 | 27 002 |\n| Ratio | 1,5 |"}
+CHUNK = {
+    "chunk_id": "orange_2024_p50_c9",
+    "societe": "orange",
+    "page": 50,
+    "exercice": 2024,
+    "token_count": 120,
+    "content": "| Endettement financier net | 22 482 | 27 002 |\n| Ratio | 1,5 |",
+}
 
 
 def test_candidat_accepte_si_la_preuve_est_dans_le_chunk():
@@ -37,9 +43,11 @@ def test_selection_une_seule_fois_par_page_et_reproductible():
 def test_fusion_ajoute_seulement_les_valides_sans_doublon():
     gold = [{"id": "Q15", "question": "deja la ?", "societe": "lvmh"}]
     base = {"ground_truth": "x", "societe": "orange", "page": 5, "preuve": "p", "ground_truth_contexts": ["c"]}
-    cands = [{**base, "question": "Nouvelle question ?", "valide_humainement": True},
-             {**base, "question": "Pas validée ?", "valide_humainement": False},
-             {**base, "question": "DEJA LA ?", "valide_humainement": True}]
+    cands = [
+        {**base, "question": "Nouvelle question ?", "valide_humainement": True},
+        {**base, "question": "Pas validée ?", "valide_humainement": False},
+        {**base, "question": "DEJA LA ?", "valide_humainement": True},
+    ]
     new_gold, rest = merge_golden.merge(gold, cands)
     assert [g["id"] for g in new_gold] == ["Q15", "Q16"] and len(rest) == 1
     json.dumps(new_gold)

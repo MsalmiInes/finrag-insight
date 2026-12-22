@@ -1,4 +1,5 @@
 """Santé du service et historique des conversations."""
+
 import asyncio
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -22,8 +23,12 @@ async def health():
     return HealthCheckResponse(status="healthy" if all(services.values()) else "degraded", services=services)
 
 
-@router.get("/api/v1/history", response_model=HistoryResponse, tags=["Historique"],
-            summary="Historique paginé (messages les plus récents d'abord)")
+@router.get(
+    "/api/v1/history",
+    response_model=HistoryResponse,
+    tags=["Historique"],
+    summary="Historique paginé (messages les plus récents d'abord)",
+)
 async def history(
     limit: int = Query(10, ge=1, le=100),
     offset: int = Query(0, ge=0),
@@ -34,7 +39,16 @@ async def history(
         total, rows = await list_history(db, limit, offset, session_id)
     except (SQLAlchemyError, OSError) as exc:
         raise HTTPException(status_code=503, detail="Base de données indisponible.") from exc
-    items = [HistoryMessage(id=r.id, session_id=r.session_id, role=r.role, content=r.content,
-                            latency_ms=r.latency_ms, citations=r.citations_data, created_at=r.created_at)
-             for r in rows]
+    items = [
+        HistoryMessage(
+            id=r.id,
+            session_id=r.session_id,
+            role=r.role,
+            content=r.content,
+            latency_ms=r.latency_ms,
+            citations=r.citations_data,
+            created_at=r.created_at,
+        )
+        for r in rows
+    ]
     return HistoryResponse(total=total, limit=limit, offset=offset, items=items)

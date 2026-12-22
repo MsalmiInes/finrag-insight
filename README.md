@@ -77,3 +77,18 @@ Dashboard Qdrant : http://localhost:6333/dashboard
 - [Fiche de cadrage](docs/fiche_cadrage_projet.md)
 - [Backlog MoSCoW](docs/matrice_moscow_backlog.md)
 - [Sources du corpus](data/raw/README.md)
+## Qualité & CI (Séance 6)
+
+![CI](https://github.com/MsalmiInes/finrag-insight/actions/workflows/ci.yml/badge.svg)
+
+```bash
+source .venv/bin/activate
+pip install -r requirements-dev.txt
+pytest -v                      # 92 tests, < 3 s, sans réseau ni API payante
+pytest --cov=app --cov-fail-under=80
+ruff check . && ruff format --check .
+mypy app
+python scripts/generate_test_report.py   # régénère docs/rapport_tests.md
+```
+
+Rapport de tests et couverture : [docs/rapport_tests.md](docs/rapport_tests.md).
