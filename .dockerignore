@@ -11,3 +11,6 @@ frontend/.next
 .coverage
 coverage.xml
 data
+k8s
+docs
+tests

@@ -1,0 +1,291 @@
+# Manifests Kubernetes (option d'excellence). Testés en local avec kind ou minikube (voir k8s/README.md).
+# Ordre : Namespace -> Secret/ConfigMap -> données (StatefulSets) -> backend -> frontend -> Ingress.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: finrag
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backend-config
+  namespace: finrag
+data:
+  QDRANT_HOST: qdrant
+  QDRANT_REST_PORT: "6333"
+  QDRANT_COLLECTION_NAME: finrag_docs
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: finrag
+  CORS_ORIGINS: http://finrag.local
+---
+# Les vrais secrets ne sont PAS dans Git : voir k8s/README.md (kubectl create secret generic finrag-secrets ...).
+# Ce squelette montre seulement les clés attendues.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: finrag-secrets
+  namespace: finrag
+type: Opaque
+stringData:
+  POSTGRES_USER: finrag
+  POSTGRES_PASSWORD: CHANGE_ME
+  LLM_BASE_URL: https://api.groq.com/openai/v1
+  LLM_API_KEY: CHANGE_ME
+  LLM_MODEL: openai/gpt-oss-20b
+---
+# ----------------- PostgreSQL (StatefulSet + volume persistant) -----------------
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: finrag
+spec:
+  clusterIP: None
+  selector: {app: postgres}
+  ports:
+    - {port: 5432, name: pg}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  namespace: finrag
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector:
+    matchLabels: {app: postgres}
+  template:
+    metadata:
+      labels: {app: postgres}
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              valueFrom: {configMapKeyRef: {name: backend-config, key: POSTGRES_DB}}
+            - name: POSTGRES_USER
+              valueFrom: {secretKeyRef: {name: finrag-secrets, key: POSTGRES_USER}}
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: finrag-secrets, key: POSTGRES_PASSWORD}}
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "pg_isready -U $POSTGRES_USER -d $POSTGRES_DB"]
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {memory: 512Mi}
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/postgresql/data}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests: {storage: 1Gi}
+---
+# ----------------- Qdrant (StatefulSet + volume persistant : index HNSW) -----------------
+apiVersion: v1
+kind: Service
+metadata:
+  name: qdrant
+  namespace: finrag
+spec:
+  clusterIP: None
+  selector: {app: qdrant}
+  ports:
+    - {port: 6333, name: rest}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: qdrant
+  namespace: finrag
+spec:
+  serviceName: qdrant
+  replicas: 1
+  selector:
+    matchLabels: {app: qdrant}
+  template:
+    metadata:
+      labels: {app: qdrant}
+    spec:
+      containers:
+        - name: qdrant
+          image: qdrant/qdrant:v1.12.4
+          ports:
+            - containerPort: 6333
+          readinessProbe:
+            tcpSocket: {port: 6333}
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 200m, memory: 512Mi}
+            limits: {memory: 2Gi}
+          volumeMounts:
+            - {name: storage, mountPath: /qdrant/storage}
+  volumeClaimTemplates:
+    - metadata:
+        name: storage
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests: {storage: 2Gi}
+---
+# ----------------- Backend (Deployment + Service + HPA) -----------------
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-service
+  namespace: finrag
+spec:
+  type: ClusterIP
+  selector: {app: rag-backend}
+  ports:
+    - {port: 8000, targetPort: 8000, name: http}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rag-backend
+  namespace: finrag
+  labels: {app: rag-backend}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: rag-backend}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  template:
+    metadata:
+      labels: {app: rag-backend}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+      containers:
+        - name: fastapi-server
+          image: finrag-backend:latest # image locale : kind load docker-image / minikube image load
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef: {name: backend-config}
+            - secretRef: {name: finrag-secrets}
+          resources:
+            # Chaque pod charge bge-m3 + Cross-Encoder + index BM25 : prévoir de la RAM.
+            requests: {cpu: 500m, memory: 2Gi}
+            limits: {cpu: "2", memory: 4Gi}
+          readinessProbe:
+            httpGet: {path: /health, port: 8000}
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health, port: 8000}
+            initialDelaySeconds: 60
+            periodSeconds: 20
+            failureThreshold: 5
+          volumeMounts:
+            - {name: models, mountPath: /models}
+      volumes:
+        - name: models
+          emptyDir: {}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: backend-hpa
+  namespace: finrag
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: rag-backend
+  minReplicas: 2
+  maxReplicas: 8
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: {type: Utilization, averageUtilization: 70}
+---
+# ----------------- Frontend (Deployment + Service) -----------------
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend-service
+  namespace: finrag
+spec:
+  type: ClusterIP
+  selector: {app: rag-frontend}
+  ports:
+    - {port: 3000, targetPort: 3000, name: http}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rag-frontend
+  namespace: finrag
+  labels: {app: rag-frontend}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: rag-frontend}
+  template:
+    metadata:
+      labels: {app: rag-frontend}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+      containers:
+        - name: nextjs
+          image: finrag-frontend:k8s # construit avec --build-arg NEXT_PUBLIC_API_URL=http://finrag.local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          readinessProbe:
+            httpGet: {path: /, port: 3000}
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 256Mi}
+---
+# ----------------- Ingress NGINX -----------------
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: finrag-ingress
+  namespace: finrag
+  annotations:
+    # Indispensable pour le streaming SSE : pas de mise en tampon, délais longs.
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: finrag.local
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service: {name: backend-service, port: {number: 8000}}
+          - path: /health
+            pathType: Exact
+            backend:
+              service: {name: backend-service, port: {number: 8000}}
+          - path: /
+            pathType: Prefix
+            backend:
+              service: {name: frontend-service, port: {number: 3000}}

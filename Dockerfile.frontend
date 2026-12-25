@@ -1,5 +1,7 @@
 # syntax=docker/dockerfile:1
-# NON TESTÉ dans l'environnement de rédaction (pas de Docker). Nécessite `output: "standalone"` dans next.config.mjs.
+# Frontend Next.js (mode standalone). Multi-stage, utilisateur non-root (UID 10001).
+# NEXT_PUBLIC_API_URL est INTÉGRÉE au code au moment du build (pas lue à l'exécution) : la passer en build arg.
+
 FROM node:20-alpine AS deps
 WORKDIR /app
 COPY frontend/package.json frontend/package-lock.json ./
@@ -13,12 +15,14 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY frontend/ .
 RUN npm run build
 
-FROM node:20-alpine
+FROM node:20-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
-RUN addgroup -S app && adduser -S app -G app
-COPY --from=build --chown=app:app /app/.next/standalone ./
-COPY --from=build --chown=app:app /app/.next/static ./.next/static
-USER app
+RUN addgroup -S -g 10001 nodejs && adduser -S -u 10001 -G nodejs nextjs
+COPY --from=build --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=build --chown=nextjs:nodejs /app/.next/static ./.next/static
+USER 10001:10001
 EXPOSE 3000
+HEALTHCHECK --interval=15s --timeout=5s --start-period=10s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:3000/ >/dev/null || exit 1
 CMD ["node", "server.js"]
