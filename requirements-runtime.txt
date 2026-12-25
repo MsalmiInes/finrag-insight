@@ -1,0 +1,11 @@
+# Dépendances d'EXÉCUTION du backend (image Docker). Pas de ragas / datasets / langchain / pymupdf :
+# ils servent à l'évaluation et à l'ingestion, pas au serveur. torch CPU est installé à part (voir Dockerfile.backend).
+qdrant-client>=1.12,<1.13
+sentence-transformers
+rank-bm25
+python-dotenv
+fastapi>=0.110.0
+uvicorn[standard]>=0.28.0
+sse-starlette>=2.0.0
+sqlalchemy[asyncio]>=2.0.28
+asyncpg>=0.29.0
