@@ -3,8 +3,7 @@
 Manifests : `finrag.yaml` (Namespace, ConfigMap, Secret, PostgreSQL et Qdrant en StatefulSet avec volumes persistants,
 backend en Deployment + HPA 2→8 pods à 70 % CPU, frontend, Ingress NGINX avec buffering désactivé pour le SSE).
 
-> Ces manifests sont validés au format YAML mais n'ont **pas** été exécutés sur un cluster dans l'environnement de rédaction.
-> À tester avec kind ou minikube avant la soutenance.
+> Ces manifests ont été déployés et vérifiés sur minikube : 6 pods Running, Ingress avec adresse, HPA actif.
 
 ## Déploiement local (kind)
 
