@@ -1,0 +1,210 @@
+SCRIPT DE DÉMONSTRATION — FinRAG-Insight — Équipe 3
+Ines MSALMI · Semah YAAKOUBI · Chiheb AOUADI
+Durée : 10 minutes. Démo EN DIRECT (vidéo et captures interdites par le sujet).
+
+Convention : [FAIRE] = geste ou commande ; [DIRE] = phrase à prononcer telle quelle.
+Les phrases entre crochets [ ... ] sont à compléter avec la valeur réellement affichée à l'écran.
+Répartition conseillée : une personne manipule, une autre parle ; indiquez vos noms ici :
+   Manipule : ____________________    Parle : ____________________
+
+=====================================================================
+A. AVANT D'ENTRER (30 minutes avant)
+=====================================================================
+1. Ouvrir Docker Desktop et attendre "Engine running".
+2. Terminal WSL :
+     cd ~/projects/mon-projet-rag
+     source .venv/bin/activate
+     docker compose --env-file .env.prod -f docker-compose.prod.yml up -d
+     docker compose -f docker-compose.prod.yml ps
+   -> les 4 services doivent être "Up (healthy)".
+3. Attendre le moteur (1 à 2 minutes) :
+     curl -s http://localhost:8000/health
+   -> "status":"healthy" et "rag_engine":true.
+4. Réchauffer : poser UNE question dans http://localhost:3000 (la première est la plus lente).
+5. Onglets du navigateur : http://localhost:3000 · http://localhost:8000/docs · GitHub, onglet Actions.
+6. Second terminal prêt à lancer pytest -v (ne pas le lancer avant).
+7. Libérer la mémoire : docker stop $(docker ps -q --filter "name=bigdata-ia")
+8. Vérifier la réponse attendue de la question choisie dans data/benchmark_golden.json.
+
+=====================================================================
+B. DÉROULÉ AVEC LES PHRASES EXACTES
+=====================================================================
+
+---------- [0:00 - 0:30]  OUVERTURE ----------
+[DIRE]  "Nous allons maintenant montrer FinRAG-Insight en direct, dans son environnement
+         conteneurisé de production locale. Rien n'est préenregistré."
+
+---------- [0:30 - 2:00]  1. LA PILE CONTENEURISÉE ----------
+[FAIRE] docker compose -f docker-compose.prod.yml ps
+[DIRE]  "Voici notre pile : quatre services sur un réseau interne, Qdrant pour la recherche
+         vectorielle, PostgreSQL pour l'historique, l'API FastAPI et l'interface Next.js.
+         Les quatre sont en état healthy grâce à leurs sondes de santé."
+
+[FAIRE] docker compose -f docker-compose.prod.yml exec backend id
+[DIRE]  "Le backend tourne avec l'utilisateur 10001 : ce n'est pas root. C'est une exigence
+         de sécurité du projet."
+
+[FAIRE] curl -s http://localhost:8000/health
+[DIRE]  "L'API confirme que PostgreSQL, Qdrant et le moteur RAG répondent."
+
+---------- [2:00 - 5:00]  2. UNE QUESTION EN DIRECT ----------
+[FAIRE] Dans http://localhost:3000, choisir le filtre société "Orange" et envoyer :
+        "Quel est le chiffre d'affaires d'Orange en 2024 ?"
+[DIRE]  (pendant l'attente, environ 25 secondes)
+        "Pendant que le système travaille : la question part en recherche hybride. Qdrant cherche
+         par le sens, BM25 cherche par les mots exacts, puis une fusion RRF combine les deux
+         classements en vingt candidats. Ensuite un Cross-Encoder relit ces vingt candidats avec
+         la question et n'en garde que cinq. C'est l'étape la plus lente, environ 95 % du temps,
+         parce qu'elle tourne sur processeur, sans carte graphique."
+
+[FAIRE] Quand le texte apparaît :
+[DIRE]  "La réponse s'affiche token par token : c'est le protocole Server-Sent Events. L'API est
+         asynchrone, elle ne se bloque pas pendant le calcul."
+
+[FAIRE] Pointer le bandeau analytique.
+[DIRE]  "Ici, les mesures en direct. Le temps avant le premier token perçu est de [26,6 s :
+         lire la valeur affichée], parce qu'il inclut la recherche et le reranking. Le LLM, lui,
+         commence à répondre en [476 ms : lire la valeur affichée]. La confiance RAG est de
+         [95 % : lire la valeur affichée]. Et le graphique montre où passe le temps : le
+         Cross-Encoder domine."
+
+[FAIRE] Montrer la réponse.
+[DIRE]  "La réponse donnée est [lire le chiffre affiché, ex. 40,3 milliards d'euros], et elle
+         est accompagnée de ses sources."
+
+---------- [5:00 - 6:30]  3. TRANSPARENCE : LE SOURCE DRAWER ----------
+[FAIRE] Cliquer sur la pastille [1].
+[DIRE]  "Chaque affirmation renvoie à un extrait précis. En cliquant sur la citation, on ouvre le
+         Source Drawer : on voit le texte du chunk, le fichier, la page et le score de confiance.
+         Le jury, ou un analyste, peut vérifier la réponse dans le document sans nous faire
+         confiance."
+
+[FAIRE] Fermer le tiroir.
+[DIRE]  "Et si l'information n'est pas dans les documents, le système doit répondre : « Je ne
+         trouve pas cette information dans les documents », plutôt que d'inventer."
+
+---------- [6:30 - 7:30]  4. LE BOUTON STOP ----------
+[FAIRE] Cliquer sur une question de la barre latérale (par ex. une question LVMH), puis cliquer
+        sur Stop pendant l'attente.
+[DIRE]  "Si l'utilisateur change d'avis, le bouton Stop annule la requête immédiatement côté
+         client : l'interface le signale par « Interrompu »."
+
+---------- [7:30 - 9:00]  5. LES TESTS EN DIRECT ----------
+[FAIRE] Dans le second terminal : pytest -v
+[DIRE]  (pendant l'exécution)
+        "Nous lançons maintenant la suite de tests. Elle ne fait aucun appel réseau ni appel
+         payant : Qdrant, le Cross-Encoder, le LLM et la base sont remplacés par des doublures,
+         et un garde-fou fait échouer tout test qui tenterait une vraie connexion."
+[FAIRE] Quand c'est fini :
+[DIRE]  "Quatre-vingt-douze tests passent, en [lire la durée affichée] secondes."
+        (Ne PAS dire « moins de 3 secondes » si la durée affichée dépasse 3 secondes : lire
+         simplement la durée réelle et ne pas la commenter.)
+
+[FAIRE] Option si le temps le permet : ruff check .
+[DIRE]  "Et l'analyse statique avec Ruff ne signale aucune erreur."
+
+---------- [9:00 - 10:00]  6. LA CI GITHUB ACTIONS ----------
+[FAIRE] Basculer sur l'onglet Actions de GitHub.
+[DIRE]  "Chaque modification déclenche un pipeline GitHub Actions : Ruff, mypy, les tests avec un
+         seuil de couverture de 80 %, et la compilation du frontend. La dernière exécution sur
+         la branche main est verte, avec [95,7 % : couverture de code mesurée] de couverture."
+
+---------- [OPTION KUBERNETES — déployée sur minikube] ----------
+[FAIRE] kubectl -n finrag get pods,svc,ingress,hpa
+[DIRE]  "Nous avons aussi déployé la pile sur Kubernetes avec minikube : six pods en Running sans
+         redémarrage, PostgreSQL et Qdrant en StatefulSet avec volumes persistants, deux réplicas
+         du backend et du frontend, un Ingress configuré pour le streaming, et un autoscaler
+         HPA qui surveille le processeur : ici 33 % pour une cible de 70 %."
+(Avant la démo : vérifier que minikube est démarré — `minikube status` — et que les pods sont
+ en Running. Ne pas dire que l'application répond sur http://finrag.local sans l'avoir testé :
+ pose une question avant.)
+
+---------- [FIN DE DÉMO] ----------
+[DIRE]  "En résumé : une chaîne RAG complète, des réponses citées et vérifiables, des mesures de
+         latence expliquées, des tests hermétiques, une CI verte et un déploiement conteneurisé
+         non-root. Nous sommes prêts pour vos questions."
+
+=====================================================================
+C. SI QUELQUE CHOSE TOMBE EN PANNE
+=====================================================================
+Principe : rester calme, expliquer, montrer les logs. Jamais de vidéo ni de captures.
+
+- Page 3000 ne répond pas :
+    [FAIRE] docker compose -f docker-compose.prod.yml restart frontend
+    [DIRE]  "Le service d'interface redémarre : c'est l'avantage des conteneurs, il revient en
+             quelques secondes."
+- /health indique rag_engine:false :
+    [DIRE]  "Le moteur charge encore ses modèles en mémoire, cela prend une à deux minutes au
+             démarrage."
+    [FAIRE] docker compose -f docker-compose.prod.yml logs backend --tail 30
+- Erreur du fournisseur LLM (limite de débit ou réseau) :
+    [DIRE]  "Le fournisseur de LLM limite le débit. Notre API renvoie un message d'erreur clair,
+             sans trace technique ni clé : c'est un comportement voulu."
+    Attendre une minute puis réessayer.
+- Plus de mémoire : fermer les autres conteneurs et applications.
+
+=====================================================================
+D. RÉPONSES AUX QUESTIONS DIFFICILES DU JURY (phrases à dire)
+=====================================================================
+
+Q : Pourquoi le Cross-Encoder prend-il 25 secondes ?
+R : "Il lit vingt paires question-extrait avec un modèle de type Transformer, sur processeur. Il
+     améliore la pertinence du Top-5, mais il représente environ 95 % du temps. Pour le réduire :
+     une carte graphique, passer de vingt à dix candidats, un modèle plus léger ou quantifié, ou un
+     cache des questions fréquentes. C'est un arbitrage assumé entre précision et latence."
+
+Q : Pourquoi RRF et pas une somme des scores ?
+R : "Les scores du dense et de BM25 n'ont pas la même échelle. RRF ne regarde que les rangs :
+     un chunk reçoit la somme de 1 sur (60 plus son rang) dans chaque classement."
+
+Q : Que se passe-t-il si Qdrant, le LLM ou PostgreSQL tombe ?
+R : "Si Qdrant ou le LLM tombe, le client reçoit un événement d'erreur avec un message public,
+     sans trace. Si PostgreSQL tombe, la réponse est quand même servie ; seul l'historique n'est
+     pas enregistré, et l'erreur est journalisée."
+
+Q : Et avec beaucoup d'utilisateurs en même temps ?
+R : "L'API est asynchrone, mais chaque réplica charge ses modèles en mémoire, donc plusieurs
+     gigaoctets par réplica. Pour monter en charge, on sort l'inférence dans un service partagé et
+     on règle l'autoscaling sur la latence plutôt que sur le seul processeur."
+
+Q : Et à dix millions de documents ?
+R : "Le BM25 en mémoire et le corpus chargé au démarrage ne passent pas à cette échelle. Il faudrait
+     un index inversé côté serveur, des shards et de la quantification dans Qdrant, une ingestion
+     incrémentale, et reranker moins de candidats."
+
+Q : Votre image backend fait-elle moins de 350 Mo ?
+R : "Elle fait 341 Mo compressée, mais 1,64 Go sur disque, car torch et les modèles sont chargés
+     dans le processus. Pour passer sous 350 Mo sur disque, il faudrait un service d'inférence
+     séparé, au prix d'un service de plus et d'un saut réseau."
+
+Q : Comment évitez-vous les hallucinations ?
+R : "Le prompt impose de répondre uniquement à partir des extraits, de citer fichier et page, et
+     fixe une phrase de refus. La température est à zéro, les citations sont vérifiables dans le
+     Source Drawer, et nous mesurons la fidélité avec Ragas sur un jeu d'or de 24 questions.
+     Limite : le LLM qui juge est aussi celui qui génère, donc les scores peuvent être
+     optimistes."
+
+Q : Quels sont vos scores Ragas ?
+R : "Sur un échantillon de cinq questions LVMH, nous obtenons en moyenne 0,60 en fidélité, 0,55 en
+     pertinence de la réponse et 0,60 en rappel du contexte : c'est en dessous du seuil de 0,85,
+     et nous ne le cachons pas. Le détail l'explique : les trois premières questions obtiennent
+     1,00 en fidélité et en rappel du contexte, et entre 0,88 et 0,99 en pertinence. Les deux
+     dernières, Q4 et Q5, ont reçu la réponse « Je ne trouve pas cette information » : ce n'est pas
+     une hallucination, c'est un refus à tort, causé par la recherche, qui n'a pas ramené le bon
+     extrait, comme le montre un rappel du contexte de zéro. Prochaine étape : diagnostiquer ces
+     deux questions et évaluer les vingt-quatre."
+
+Q : Pourquoi vos moyennes sont-elles sous 0,85 ?
+R : "À cause de deux refus à tort sur cinq questions. Quand le système répond, la qualité est très
+     bonne. Quand la recherche rate le bon extrait, le système préfère refuser plutôt qu'inventer :
+     c'est le comportement voulu, mais il coûte des points. Limites de notre mesure : échantillon
+     de cinq questions, et le juge est aussi le générateur."
+
+Q : Comment testez-vous un système non déterministe ?
+R : "Nous séparons deux niveaux. Les tests automatiques simulent le LLM, donc ils sont
+     déterministes et rapides. La qualité des réponses se mesure à part, sur le jeu d'or, avec
+     Ragas, hors de la CI."
+
+Q : Le modèle se souvient-il de la conversation ?
+R : "Non : l'historique est une archive. Le LLM ne reçoit pas les échanges précédents. Une
+     amélioration possible est de réécrire la question à partir du contexte."
